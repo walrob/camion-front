@@ -29,6 +29,7 @@ export const RUTAS_PUBLICAS_POR_PREFIJO = [
   '/costo-por-kilometro',
   '/mantenimiento-preventivo-camiones',
   '/app-para-choferes',
+  '/seguridad',
   '/politica-de-privacidad',
   '/terminos-y-condiciones',
   '/auth/login',

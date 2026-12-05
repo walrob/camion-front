@@ -877,7 +877,10 @@ onMounted(() => {
     <ModalConfirm
       v-model="confirmar.abierto"
       title="Eliminar plantilla"
-      description="<p>¿Eliminar esta plantilla?</p><p>Los checklists ya emitidos no se tocan: conservan los puntos con los que se firmaron.</p>"
+      :description="[
+        '¿Eliminar esta plantilla?',
+        'Los checklists ya emitidos no se tocan: conservan los puntos con los que se firmaron.',
+      ]"
       @save="eliminar"
     />
   </div>

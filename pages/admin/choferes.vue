@@ -246,7 +246,7 @@ useAccionDeQuery("buscar", (texto) => {
     <ModalConfirm
       v-model="confirm"
       title="Eliminar chofer"
-      description="<p>¿Eliminar este chofer?</p>"
+      description="¿Eliminar este chofer?"
       @save="onConfirmDelete"
     />
   </div>

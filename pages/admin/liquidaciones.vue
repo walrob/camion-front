@@ -433,7 +433,7 @@ useAccionDeQuery("nuevo", openGenerate);
     <ModalConfirm
       v-model="confirm"
       title="Cerrar rendición"
-      description="<p>¿Cerrar esta rendición? Deja de poder recalcularse: para volver a tocarla hay que reabrirla, y eso queda auditado.</p>"
+      description="¿Cerrar esta rendición? Deja de poder recalcularse: para volver a tocarla hay que reabrirla, y eso queda auditado."
       @save="onConfirmClose"
     />
     <ModalReopen

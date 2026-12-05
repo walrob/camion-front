@@ -129,7 +129,7 @@ onMounted(() => fleetStore.getFleets());
     <ModalConfirm
       v-model="confirm"
       title="Eliminar flota"
-      description="<p>¿Eliminar esta flota?</p>"
+      description="¿Eliminar esta flota?"
       @save="onConfirmDelete"
     />
   </div>

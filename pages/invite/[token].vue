@@ -176,8 +176,8 @@ const aceptar = async () => {
                         variant="outlined"
                         color="primary"
                         type="password"
-                        :rules="[r.isRequired]"
-                        hint="Al menos 8 caracteres"
+                        :rules="[r.isRequired, r.isPassword]"
+                        hint="Entre 10 y 72 caracteres"
                         persistent-hint
                         autocomplete="new-password"
                       />

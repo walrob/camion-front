@@ -83,6 +83,15 @@ export const PAGINAS_PUBLICAS: PaginaPublica[] = [
     enlacePie: "App para choferes",
   },
 
+  // Confianza: quien evalúa el sistema pregunta qué pasa con sus datos.
+  {
+    ruta: "/seguridad",
+    lastmod: "2026-12-05",
+    changefreq: "monthly",
+    priority: 0.5,
+    enlacePie: "Seguridad",
+  },
+
   // ── Legales ───────────────────────────────────────────────────────────────
   // Prioridad baja a propósito: se indexan porque dan señales de confianza
   // (un SaaS sin términos publicados es sospechoso), no porque traigan visitas.

@@ -230,9 +230,7 @@ const submit = async () => {
                     label="Contraseña *"
                     type="password"
                     :rules="[
-                      r.isRequired,
-                      (v: string) =>
-                        (!!v && v.length >= 6) || 'Mínimo 6 caracteres',
+                      r.isRequired, r.isPassword,
                     ]"
                   />
                 </v-col>

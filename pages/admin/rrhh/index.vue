@@ -248,7 +248,7 @@ useAccionDeQuery("nuevo", openNew);
     <ModalConfirm
       v-model="confirm"
       title="Eliminar empleado"
-      description="<p>¿Eliminar este empleado?</p>"
+      description="¿Eliminar este empleado?"
       @save="onConfirmDelete"
     />
   </div>

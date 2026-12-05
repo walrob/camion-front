@@ -18,7 +18,7 @@ const avatarPorDefecto = "/images/avatar-1.png";
 const showUserName = computed(() => mdAndUp.value && !!user?.name);
 
 const logout = async () => {
-  authStore.clearAuth();
+  await authStore.logout();
   navigateTo("/auth/login");
 };
 </script>
@@ -50,6 +50,12 @@ const logout = async () => {
       <template v-if="isAuthenticated">
         <v-list-item to="/">
           <v-list-item-title>Inicio</v-list-item-title>
+        </v-list-item>
+        <v-list-item to="/admin/cuenta">
+          <v-list-item-title>Mi cuenta</v-list-item-title>
+        </v-list-item>
+        <v-list-item v-if="authStore.isAdmin" to="/admin/mis-datos">
+          <v-list-item-title>Mis datos</v-list-item-title>
         </v-list-item>
 
         <v-divider class="my-2" />

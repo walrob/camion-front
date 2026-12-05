@@ -538,7 +538,7 @@ onMounted(() => hrStore.getEmployee(id));
     <ModalConfirm
       v-model="confirm"
       title="Confirmar"
-      :description="`<p>${confirmText}</p>`"
+      :description="confirmText"
       @save="onConfirm"
     />
   </div>

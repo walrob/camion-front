@@ -165,6 +165,15 @@ const salir = async () => {
             <v-btn
               icon
               variant="text"
+              class="text-muted"
+              aria-label="Mi cuenta"
+              to="/superadmin/cuenta"
+            >
+              <v-icon>mdi-account-circle-outline</v-icon>
+            </v-btn>
+            <v-btn
+              icon
+              variant="text"
               class="me-2 text-muted"
               aria-label="Cerrar sesión"
               @click="salir"
@@ -182,6 +191,9 @@ const salir = async () => {
           </div>
         </v-container>
       </v-main>
+      <!-- Contraseña temporal y 2FA obligatoria: diálogos bloqueantes. -->
+      <AccountFirstPasswordDialog />
+      <AccountMfaSetupDialog />
     </v-app>
   </v-locale-provider>
 </template>

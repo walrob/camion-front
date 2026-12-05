@@ -17,6 +17,8 @@ import {
   CreditCardIcon,
   HelpIcon,
   SettingsIcon,
+  DatabaseExportIcon,
+  TrashIcon,
 } from "vue-tabler-icons";
 import { Role } from "~/types/enums";
 import { Feature } from "~/types/plan";
@@ -230,6 +232,24 @@ const sidebarItem: menu[] = [
     to: "/configuracion",
     keywords: "ajustes preferencias opciones empresa checklist",
     roles: [Role.ADMIN],
+  },
+  {
+    // Descarga completa de los datos de la empresa (auditoría 3.4). Sin
+    // `feature`: no depende del plan.
+    title: "Mis datos",
+    icon: DatabaseExportIcon,
+    to: "/admin/mis-datos",
+    keywords: "exportar descargar backup respaldo zip excel csv",
+    roles: [Role.ADMIN],
+  },
+  {
+    // Recuperar lo borrado (auditoría 3.3). Cada rol ve sólo lo que puede
+    // borrar; el back lo vuelve a controlar.
+    title: "Papelera",
+    icon: TrashIcon,
+    to: "/admin/papelera",
+    keywords: "borrados eliminados recuperar restaurar deshacer",
+    roles: [Role.ADMIN, Role.MANAGER, Role.DISPATCHER, Role.HR, Role.MAINTENANCE],
   },
 
   { header: "Ayuda" },

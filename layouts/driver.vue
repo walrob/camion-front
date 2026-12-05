@@ -86,8 +86,6 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
   <v-locale-provider>
     <v-app>
-      <!-- Aviso permanente si se está viendo la cuenta de un cliente. -->
-      <SharedImpersonationBanner />
 
       <v-main class="driver-main">
         <!-- Hero: degradado de marca a todo el ancho, del que cuelga la hoja -->
@@ -123,6 +121,13 @@ onBeforeUnmount(() => observer?.disconnect());
             >
               <v-icon start>mdi-download</v-icon> Instalar
             </v-btn>
+            <IconBtn
+              tooltip="Mi cuenta"
+              to="/chofer/cuenta"
+              icon="mdi-account-circle-outline"
+              variant="text"
+              color="white"
+            />
           </div>
 
           <div class="d-flex align-center ga-2">
@@ -180,6 +185,9 @@ onBeforeUnmount(() => observer?.disconnect());
       >
         {{ snackbar.message }}
       </v-snackbar>
+      <!-- Contraseña temporal y 2FA obligatoria: diálogos bloqueantes. -->
+      <AccountFirstPasswordDialog />
+      <AccountMfaSetupDialog />
     </v-app>
   </v-locale-provider>
 </template>

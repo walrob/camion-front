@@ -3,6 +3,7 @@ import { config as loadEnv } from "dotenv";
 import { resolve } from "path";
 import vuetify from "vite-plugin-vuetify";
 
+import { securityHeaders } from "./config/security-headers";
 import { RUTAS_A_PRERRENDERIZAR } from "./seo/paginas";
 
 // Detectar archivo .env según NODE_ENV
@@ -66,6 +67,12 @@ export default defineNuxtConfig({
    *   el buscador encontró enlazada desde otro lado.
    */
   routeRules: {
+    // Headers de seguridad en todas las respuestas (auditoría 2.2). Nitro
+    // combina los headers de esta regla con los de las más específicas.
+    ...(process.env.NODE_ENV === "production" && {
+      "/**": { headers: securityHeaders() },
+    }),
+
     // Qué se pre-renderiza sale de `seo/paginas.ts`, la misma lista que arma el
     // sitemap y los enlaces del pie. Antes estaba escrita a mano acá y repetida
     // más abajo en `nitro.prerender.routes`: agregar una página exigía
@@ -228,6 +235,8 @@ export default defineNuxtConfig({
       apiFilesUrl: process.env.NUXT_BASE_URL_FILES,
       gaMeasurementId: process.env.GA_MEASUREMENT_ID,
       gaEnabled: process.env.GA_ENABLED === "true",
+      // reCAPTCHA v3 (composables/useCaptcha.ts). Sin ella no se carga.
+      recaptchaSiteKey: process.env.NUXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "",
     },
   },
 
@@ -317,8 +326,10 @@ export default defineNuxtConfig({
      */
     (_opciones, nuxt) => {
       nuxt.hooks.hook("vite:extendConfig", (config) => {
-        config.plugins ||= [];
-        config.plugins.push(vuetify({ autoImport: true }));
+        // Nuxt 3.21 tipa la config como de sólo lectura; se agrega igual.
+        const vite = config as { plugins?: unknown[] };
+        vite.plugins ||= [];
+        vite.plugins.push(vuetify({ autoImport: true }));
       });
     },
   ],

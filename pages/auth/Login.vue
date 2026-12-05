@@ -42,7 +42,49 @@
                 </v-btn>
               </v-alert>
 
-              <v-form ref="formRef" @submit.prevent="handleLogin">
+              <!-- Segundo paso: código de la app de autenticación. -->
+              <v-form
+                v-if="mfaToken"
+                ref="mfaFormRef"
+                @submit.prevent="handleMfa"
+              >
+                <p class="text-body-2 text-medium-emphasis mb-4">
+                  Escribí el código de 6 dígitos de tu app de autenticación, o
+                  uno de tus códigos de recuperación.
+                </p>
+                <v-text-field
+                  v-model="mfaCode"
+                  label="Código"
+                  variant="outlined"
+                  color="primary"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  autofocus
+                  maxlength="12"
+                  :rules="[r.isRequired]"
+                />
+                <v-btn
+                  color="primary"
+                  size="large"
+                  block
+                  flat
+                  type="submit"
+                  :loading="loading"
+                >
+                  Verificar
+                </v-btn>
+                <v-btn
+                  variant="text"
+                  block
+                  class="mt-2"
+                  :disabled="loading"
+                  @click="cancelarMfa"
+                >
+                  Volver
+                </v-btn>
+              </v-form>
+
+              <v-form v-else ref="formRef" @submit.prevent="handleLogin">
                 <v-row>
                   <v-col cols="12">
                     <v-label class="font-weight-bold mb-1">Email</v-label>
@@ -111,6 +153,7 @@ import { useValidations } from "~/composables/useValidations";
 import { useAuthStore } from "~/stores/auth";
 import { useGeneralStore } from "~/stores/general";
 import { destinoTrasLogin } from "~/composables/useDestinoTrasLogin";
+import { useCaptcha } from "~/composables/useCaptcha";
 
 const r = useValidations();
 const route = useRoute();
@@ -125,6 +168,13 @@ const showPass = ref(false);
 const loading = ref(false);
 const faltaVerificar = ref(false);
 const reenviando = ref(false);
+const mfaFormRef = ref<any>(null);
+/** Token del primer paso cuando la cuenta tiene verificación en dos pasos (dura 5 min). */
+const mfaToken = ref<string | null>(null);
+const mfaCode = ref("");
+
+const { preload, captchaHeaders } = useCaptcha();
+onMounted(preload);
 
 /**
  * Cómo se reconoce el rechazo por casilla sin confirmar.
@@ -144,20 +194,17 @@ const handleLogin = async () => {
   loading.value = true;
   faltaVerificar.value = false;
   try {
-    const res = await $api.post("auth/login", {
-      email: email.value,
-      password: password.value,
-    });
-    const { token, expiresAt, user } = res.data;
-    await authStore.setAuth(token, expiresAt, user);
-    // A donde iba antes de que le pidieran la sesión (un link de un email,
-    // por ejemplo) y, si no venía de ningún lado, al panel que corresponde al
-    // rol, no a la landing: el middleware sólo saca de `/` al chofer, así que
-    // un admin se quedaría en la página pública. Si el destino no es para su
-    // rol, el middleware lo vuelve a encaminar.
-    await navigateTo(
-      destinoTrasLogin(route.query.redirect, authStore.paginaDeInicio),
+    const res = await $api.post(
+      "auth/login",
+      { email: email.value, password: password.value },
+      { headers: await captchaHeaders("login") },
     );
+    if (res.data?.mfaRequired) {
+      mfaToken.value = res.data.mfaToken;
+      mfaCode.value = "";
+      return;
+    }
+    await entrar(res.data);
   } catch (error: any) {
     const mensaje = String(error?.response?.data?.message ?? "");
     if (mensaje.includes(MARCA_SIN_VERIFICAR)) {
@@ -165,11 +212,53 @@ const handleLogin = async () => {
       // que se va solo no le sirve a alguien que necesita hacer algo con él.
       faltaVerificar.value = true;
     } else {
+      // Credenciales incorrectas, cuenta trabada por intentos o captcha: el
+      // back manda un mensaje que no dice si el email existe.
       generalStore.setErrorSnackbar(error);
     }
   } finally {
     loading.value = false;
   }
+};
+
+const handleMfa = async () => {
+  const { valid } = await mfaFormRef.value?.validate();
+  if (!valid || !mfaToken.value) return;
+  loading.value = true;
+  try {
+    const res = await $api.post("auth/login/2fa", {
+      token: mfaToken.value,
+      code: mfaCode.value.trim(),
+    });
+    mfaToken.value = null;
+    await entrar(res.data);
+  } catch (error: any) {
+    generalStore.setErrorSnackbar(error);
+    // Token vencido o cuenta trabada: hay que empezar de nuevo.
+    if (error?.response?.status === 401 && /venció|bloque|trab/i.test(String(error?.response?.data?.message ?? ""))) {
+      cancelarMfa();
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
+const cancelarMfa = () => {
+  mfaToken.value = null;
+  mfaCode.value = "";
+  password.value = "";
+};
+
+const entrar = async (session: { token: string; expiresAt: string; user: any }) => {
+  await authStore.applySession(session);
+  // A donde iba antes de que le pidieran la sesión (un link de un email,
+  // por ejemplo) y, si no venía de ningún lado, al panel que corresponde al
+  // rol, no a la landing: el middleware sólo saca de `/` al chofer, así que
+  // un admin se quedaría en la página pública. Si el destino no es para su
+  // rol, el middleware lo vuelve a encaminar.
+  await navigateTo(
+    destinoTrasLogin(route.query.redirect, authStore.paginaDeInicio),
+  );
 };
 
 const reenviarVerificacion = async () => {

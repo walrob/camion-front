@@ -3,7 +3,14 @@
     <UiModalCard :title="title">
       <v-row>
         <v-col cols="12">
-          <div v-html="description"></div>
+          <!-- Texto, nunca HTML: puede traer nombres cargados por usuarios (auditoría 2.1). -->
+          <p
+            v-for="(parrafo, i) in parrafos"
+            :key="i"
+            :class="i < parrafos.length - 1 ? 'mb-3' : 'mb-0'"
+          >
+            {{ parrafo }}
+          </p>
         </v-col>
       </v-row>
 
@@ -22,6 +29,7 @@
 
 <script setup lang="ts">
 import UiModalCard from "@/components/shared/UiModalCard.vue";
+import type { PropType } from "vue";
 import type { ResponseConfirm } from "~/types/enums";
 
 const props = defineProps({
@@ -29,16 +37,23 @@ const props = defineProps({
     type: String,
     default: "Confirmar",
   },
+  /** Texto plano; un array es un párrafo por elemento. */
   description: {
-    type: String,
-    default:
-      "<p>¿Está seguro de realizar la operación?</p><p>No se podrá revertir el cambio</p>",
+    type: [String, Array] as PropType<string | string[]>,
+    default: () => [
+      "¿Está seguro de realizar la operación?",
+      "No se podrá revertir el cambio",
+    ],
   },
   detail: {
     type: String,
     default: "Aplicar a todos los profesionales",
   },
 });
+
+const parrafos = computed(() =>
+  Array.isArray(props.description) ? props.description : [props.description],
+);
 
 const dialog = defineModel<boolean>();
 

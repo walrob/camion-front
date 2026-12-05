@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Genera `public/manual-camionex-ia.md` a partir de `docs/manual-usuario/manual.html`.
  *

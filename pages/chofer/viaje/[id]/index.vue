@@ -260,7 +260,7 @@ onMounted(reload);
     <ModalConfirm
       v-model="confirm"
       title="Eliminar gasto"
-      description="<p>¿Eliminar este gasto?</p>"
+      description="¿Eliminar este gasto?"
       @save="onConfirmDelete"
     />
   </div>

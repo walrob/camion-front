@@ -27,9 +27,14 @@ export const useValidations = () => {
       (v: string): true | string =>
         !v || Number(v) >= min || `Debe ser mayor a ${min}`,
 
+    /**
+     * Misma regla que el back (auth/password-policy.util): entre 10 y 72
+     * caracteres, sin exigir mayúsculas ni símbolos. El back además rechaza
+     * las que aparecieron en filtraciones y las que contienen el email.
+     */
     isPassword: (v: string): true | string =>
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{6,})/.test(v) ||
-      "La contraseña debe tener al menos 6 caracteres, una mayúscula, una minúscula y un número",
+      (!!v && v.length >= 10 && v.length <= 72) ||
+      "La contraseña tiene que tener entre 10 y 72 caracteres",
 
     // lower: (v: string): boolean => /[a-z]/.test(v),
     // upper: (v: string): boolean => /[A-Z]/.test(v),

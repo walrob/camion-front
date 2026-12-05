@@ -169,7 +169,7 @@ defineExpose({ openNew });
     <ModalConfirm
       v-model="confirm"
       title="Eliminar acoplado"
-      description="<p>¿Eliminar este acoplado?</p>"
+      description="¿Eliminar este acoplado?"
       @save="onConfirmDelete"
     />
   </div>

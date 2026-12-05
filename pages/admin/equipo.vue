@@ -475,7 +475,7 @@ useAccionDeQuery("nuevo", abrirDialogo);
     <ModalConfirm
       v-model="confirmar"
       title="Cancelar invitación"
-      description="<p>El link deja de funcionar. Si la persona todavía la necesita, vas a tener que invitarla de nuevo.</p>"
+      description="El link deja de funcionar. Si la persona todavía la necesita, vas a tener que invitarla de nuevo."
       @save="onCancelar"
     />
   </div>

@@ -24,10 +24,10 @@
               <div v-if="sent" class="text-center">
                 <v-icon color="success" size="48" class="mb-3">mdi-email-check-outline</v-icon>
                 <p class="text-body-1 text-success font-weight-medium">
-                  Se envió el enlace a tu correo electrónico.
+                  Si el email corresponde a una cuenta, te enviamos un enlace para elegir una contraseña nueva.
                 </p>
                 <p class="text-body-2 text-medium-emphasis mt-2">
-                  Revisá tu bandeja de entrada (y la carpeta de spam).
+                  Revisá tu bandeja de entrada (y la carpeta de spam). El enlace sirve una sola vez.
                 </p>
               </div>
 
@@ -85,10 +85,13 @@ useHead({ title: 'Recuperar contraseña' })
 
 import { useValidations } from '~/composables/useValidations'
 import { useGeneralStore } from '~/stores/general'
+import { useCaptcha } from '~/composables/useCaptcha'
 
 const r = useValidations()
 const generalStore = useGeneralStore()
 const { $api } = useNuxtApp()
+const { preload, captchaHeaders } = useCaptcha()
+onMounted(preload)
 
 const formRef = ref<any>(null)
 const email = ref('')
@@ -101,7 +104,11 @@ const handleSubmit = async () => {
 
   loading.value = true
   try {
-    await $api.post('auth/forgot-password', { email: email.value })
+    await $api.post(
+      'auth/forgot-password',
+      { email: email.value },
+      { headers: await captchaHeaders('forgot_password') },
+    )
     sent.value = true
   } catch (error: any) {
     generalStore.setErrorSnackbar(error)

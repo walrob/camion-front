@@ -2,6 +2,13 @@ import axios from "axios";
 import { useAuthStore } from "@/stores/auth";
 import { useGeneralStore } from "@/stores/general";
 
+/** La sesión es de antes de un cambio de contraseña, bloqueo o baja del usuario. */
+const SESSION_REVOKED = "SESSION_REVOKED";
+/** Contraseña temporal sin cambiar: el back rechaza todo hasta cambiarla. */
+const PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED";
+/** Superadmin sin verificación en dos pasos: ídem hasta configurarla. */
+const MFA_SETUP_REQUIRED = "MFA_SETUP_REQUIRED";
+
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();
   const authStore = useAuthStore();
@@ -18,9 +25,7 @@ export default defineNuxtPlugin(() => {
   // REQUEST INTERCEPTOR
   api.interceptors.request.use(
     (config) => {
-      // const { $i18n }: any = useNuxtApp();
       const token = authStore.token;
-      // config.headers["Accept-Language"] = $i18n.locale.value;
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -33,26 +38,29 @@ export default defineNuxtPlugin(() => {
   api.interceptors.response.use(
     (response) => response,
     async (error) => {
+      const status = error.response?.status;
+      const code = error.response?.data?.error;
       // Solo redirigir a login por 401 si el usuario tenía una sesión activa.
       // Si es un guest (sin token), no redirigir para no interrumpir el flujo de compra.
-      if (error.response?.status === 401 && authStore.token) {
-        // Si lo que venció es una sesión de soporte, se vuelve al superadmin
-        // en vez de dejarlo en el login.
-        const volverA = (await authStore.tieneSesionDeSoporte())
-          ? await authStore.salirDeSoporte()
-          : null;
-        if (!volverA) await authStore.clearAuth();
-        navigateTo(volverA ?? "/auth/login");
+      if (status === 401 && authStore.token) {
+        await authStore.clearAuth();
+        if (code === SESSION_REVOKED) {
+          generalStore.setSnackbar({
+            color: "info",
+            message:
+              "Tu sesión se cerró porque cambió la contraseña o el acceso de la cuenta. Ingresá de nuevo.",
+          });
+        }
+        navigateTo("/auth/login");
       }
-      // Sesión de soporte (superadmin viendo a un cliente): mismo caso.
+      // Una sesión guardada de antes no trae los flags: refrescarla los trae y
+      // se abre el diálogo que corresponde.
       if (
-        error.response?.status === 403 &&
-        error.response?.data?.error === "IMPERSONATION_READ_ONLY"
+        status === 403 &&
+        ((code === PASSWORD_CHANGE_REQUIRED && !authStore.mustChangePassword) ||
+          (code === MFA_SETUP_REQUIRED && !authStore.mfaSetupRequired))
       ) {
-        generalStore.setSnackbar({
-          color: "info",
-          message: "Modo soporte: solo lectura. Esta acción no está disponible.",
-        });
+        await authStore.fetchSession(true);
       }
       return Promise.reject(error);
     }

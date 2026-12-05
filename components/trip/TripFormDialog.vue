@@ -358,7 +358,10 @@ const onLeaveConfirm = async (payload: { resp: boolean }) => {
   <ModalConfirm
     v-model="leaveConfirm"
     title="Chofer de licencia"
-    :description="`<p>${leaveMessage}</p><p class='mb-0'>¿Confirmás la finalización de la licencia para asignar el viaje?</p>`"
+    :description="[
+      leaveMessage,
+      '¿Confirmás la finalización de la licencia para asignar el viaje?',
+    ]"
     @save="onLeaveConfirm"
   />
 </template>

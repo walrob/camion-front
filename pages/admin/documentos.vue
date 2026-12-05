@@ -574,7 +574,7 @@ useAccionDeQuery("nuevo", () => (dialog.value = true));
     <ModalConfirm
       v-model="confirm"
       title="Eliminar documento"
-      description="<p>¿Eliminar este documento?</p>"
+      description="¿Eliminar este documento?"
       @save="onConfirmDelete"
     />
   </div>

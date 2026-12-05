@@ -207,7 +207,7 @@ defineExpose({ openNew });
     <ModalConfirm
       v-model="confirm"
       title="Eliminar camión"
-      description="<p>¿Eliminar este camión?</p>"
+      description="¿Eliminar este camión?"
       @save="onConfirmDelete"
     />
   </div>

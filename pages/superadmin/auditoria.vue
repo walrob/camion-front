@@ -54,12 +54,21 @@ const ETIQUETA: Record<string, string> = {
   "plan.updated": "Plan editado",
   "superadmin.impersonation_started": "Sesión de soporte iniciada",
   "superadmin.viewed_company": "Ficha de empresa consultada",
+  "superadmin.viewed_support_sheet": "Ficha de soporte consultada",
+  "http.create": "Alta",
+  "http.update": "Modificación",
+  "http.delete": "Baja",
+  "http.read": "Lectura de dato sensible",
+  "http.export": "Exportación",
 };
 
 /** Las que hay que poder distinguir de un vistazo. */
 const COLOR: Record<string, string> = {
   "superadmin.impersonation_started": "warning",
   "superadmin.viewed_company": "info",
+  "superadmin.viewed_support_sheet": "info",
+  "http.export": "warning",
+  "http.delete": "error",
   "billing.company_blocked": "error",
   "billing.company_defaulted": "warning",
   "plan.updated": "primary",

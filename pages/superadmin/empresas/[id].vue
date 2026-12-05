@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import PageHeader from "~/components/shared/PageHeader.vue";
 import {
   useComprobantes,
@@ -17,8 +17,6 @@ import { taxConditionLabel } from "~/types/plan";
 definePageMeta({ layout: "superadmin", roles: ["superadmin"] });
 
 const route = useRoute();
-const router = useRouter();
-const auth = useAuthStore();
 const { get, post, patch } = useApi();
 const { money, num } = useFormatters();
 
@@ -233,22 +231,24 @@ const emitir = () =>
   );
 
 /**
- * Entra al backoffice del cliente con el token de soporte (solo lectura, 30
- * minutos). La sesión del superadmin queda guardada: el «Salir» del banner
- * vuelve a esta ficha sin pedir la contraseña de nuevo.
+ * Ficha de soporte (auditoría 3.1): reemplaza al «Ver como el cliente». Trae
+ * sólo lo que hace falta para responder una consulta —estado, configuración
+ * cargada sí/no, volumen de uso y usuarios con sus flags— y nada del contenido
+ * de la empresa. Cada consulta queda en la auditoría.
  */
-const impersonar = async () => {
+const dialogoSoporte = ref(false);
+const soporte = ref<any>(null);
+const verFichaDeSoporte = async () => {
   trabajando.value = true;
   try {
-    const r: any = await post(`superadmin/companies/${id}/impersonate`, {
-      motivo: "Soporte",
-    });
-    await auth.entrarComoSoporte(r.token, r.expiresAt, r.user, route.fullPath);
-    await router.push("/admin");
+    soporte.value = await get(`superadmin/companies/${id}/support`);
+    dialogoSoporte.value = true;
   } finally {
     trabajando.value = false;
   }
 };
+
+const siNo = (v: boolean) => (v ? "Sí" : "No");
 
 /**
  * Configuración efectiva de la empresa (docs/CONFIGURACION.md §13).
@@ -513,7 +513,7 @@ onMounted(() => {
                   variant="text"
                   color="primary"
                   :loading="abriendo === p.id"
-                  title="Ver comprobante"
+                  tooltip="Ver comprobante"
                   @click="verComprobante(p)"
                 />
                 <IconBtn
@@ -522,7 +522,7 @@ onMounted(() => {
                   size="small"
                   variant="text"
                   color="error"
-                  title="Dar de baja el comprobante"
+                  tooltip="Dar de baja el comprobante"
                   @click="quitarComprobante(p)"
                 />
                 <v-btn
@@ -554,20 +554,17 @@ onMounted(() => {
             <v-divider class="my-3" />
 
             <div class="text-caption text-medium-emphasis mb-2">
-              Soporte: entrás al sistema del cliente como su administrador, en
-              <strong>solo lectura</strong> y por 30 minutos. Queda registrado
-              en la auditoría. Para volver acá, usá «Salir» en la barra
-              amarilla.
+              Soporte: estado, configuración, uso y usuarios de la empresa, sin
+              ver sus datos. La consulta queda registrada en la auditoría.
             </div>
             <v-btn
               block
               variant="outlined"
-              color="warning"
-              prepend-icon="mdi-eye-outline"
+              prepend-icon="mdi-lifebuoy"
               :loading="trabajando"
-              @click="impersonar"
+              @click="verFichaDeSoporte"
             >
-              Ver como el cliente
+              Ficha de soporte
             </v-btn>
           </v-card>
 
@@ -744,6 +741,77 @@ onMounted(() => {
     </v-dialog>
 
     <!-- Cambio de plan -->
+    <v-dialog v-model="dialogoSoporte" max-width="720" scrollable>
+      <v-card v-if="soporte" rounded="lg">
+        <v-card-title class="pa-5 pb-2">Ficha de soporte</v-card-title>
+        <v-card-text class="pa-5 pt-2">
+          <div class="text-subtitle-2 mb-2">Configuración</div>
+          <v-table density="compact" class="mb-4">
+            <tbody>
+              <tr><td>CUIT cargado</td><td>{{ siNo(soporte.configuracion.tieneCuit) }}</td></tr>
+              <tr><td>Datos de facturación</td><td>{{ siNo(soporte.configuracion.tieneDatosDeFacturacion) }}</td></tr>
+              <tr><td>Logo</td><td>{{ siNo(soporte.configuracion.tieneLogo) }}</td></tr>
+              <tr>
+                <td>Débito automático (Mercado Pago)</td>
+                <td>
+                  {{ siNo(soporte.configuracion.debitoAutomaticoMp) }}
+                  <span v-if="soporte.configuracion.estadoDebitoMp">({{ soporte.configuracion.estadoDebitoMp }})</span>
+                </td>
+              </tr>
+              <tr><td>Paso de onboarding</td><td>{{ soporte.empresa.onboardingStep }}</td></tr>
+              <tr><td>Almacenamiento usado</td><td>{{ soporte.empresa.storageGbUsados }} GB</td></tr>
+            </tbody>
+          </v-table>
+
+          <div class="text-subtitle-2 mb-2">Uso</div>
+          <v-table density="compact" class="mb-4">
+            <tbody>
+              <tr><td>Camiones</td><td>{{ num(soporte.uso.camiones) }}</td></tr>
+              <tr><td>Choferes</td><td>{{ num(soporte.uso.choferes) }}</td></tr>
+              <tr><td>Legajos</td><td>{{ num(soporte.uso.legajos) }}</td></tr>
+              <tr><td>Viajes (total / últimos 30 días)</td><td>{{ num(soporte.uso.viajes) }} / {{ num(soporte.uso.viajes30) }}</td></tr>
+              <tr><td>Checklists (últimos 30 días)</td><td>{{ num(soporte.uso.checklists30) }}</td></tr>
+              <tr><td>Documentos</td><td>{{ num(soporte.uso.documentos) }}</td></tr>
+            </tbody>
+          </v-table>
+
+          <div class="text-subtitle-2 mb-2">Usuarios</div>
+          <v-table density="compact">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Último ingreso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="u in soporte.usuarios" :key="u.id">
+                <td>
+                  {{ u.name }}
+                  <div class="text-caption text-medium-emphasis">{{ u.email }}</div>
+                </td>
+                <td>{{ u.role }}</td>
+                <td class="text-caption">
+                  <div v-if="u.blocked">Bloqueado</div>
+                  <div v-if="!u.emailVerificado">Email sin confirmar</div>
+                  <div v-if="u.contraseñaTemporal">Contraseña temporal</div>
+                  <div v-if="u.dosPasos">Verificación en dos pasos</div>
+                </td>
+                <td class="text-caption">
+                  {{ u.lastConnection ? new Date(u.lastConnection).toLocaleString("es-AR") : "Nunca" }}
+                </td>
+              </tr>
+            </tbody>
+          </v-table>
+        </v-card-text>
+        <v-card-actions class="pa-5 pt-0">
+          <v-spacer />
+          <v-btn variant="text" @click="dialogoSoporte = false">Cerrar</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <v-dialog v-model="dialogoPlan" max-width="440">
       <v-card rounded="lg" class="pa-5">
         <div class="text-h6 font-weight-bold mb-3">Cambiar plan</div>

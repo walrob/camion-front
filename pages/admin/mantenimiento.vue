@@ -376,7 +376,7 @@ useAccionDeQuery("nuevo", (que) => {
     <ModalConfirm
       v-model="confirm"
       title="Eliminar plan"
-      description="<p>¿Eliminar este plan de mantenimiento?</p>"
+      description="¿Eliminar este plan de mantenimiento?"
       @save="onConfirmDelete"
     />
     <ModalReopen

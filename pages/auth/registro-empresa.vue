@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
+import { useCaptcha } from "~/composables/useCaptcha";
 import { useRouter } from "vue-router";
 
 /**
@@ -14,6 +15,9 @@ definePageMeta({ layout: "blank" });
 useHead({ title: "Crear cuenta" });
 
 const { post } = useApi();
+const { $api } = useNuxtApp();
+const { preload, captchaHeaders } = useCaptcha();
+onMounted(preload);
 const r = useValidations();
 const general = useGeneralStore();
 
@@ -41,20 +45,25 @@ const crear = async () => {
   error.value = "";
 
   try {
-    await post("companies/register", {
-      ...form.value,
-      // El CUIT es opcional: se manda sólo si lo cargaron.
-      cuit: form.value.cuit || undefined,
-      phone: form.value.phone || undefined,
-    });
+    await $api.post(
+      "companies/register",
+      {
+        ...form.value,
+        // El CUIT es opcional: se manda sólo si lo cargaron.
+        cuit: form.value.cuit || undefined,
+        phone: form.value.phone || undefined,
+      },
+      { headers: await captchaHeaders("register") },
+    );
 
     // No se entra directo: el backend manda un mail de confirmación y el login
     // rechaza a quien no la hizo. Intentarlo acá sólo mostraría un error justo
     // después de un alta que salió bien.
     creada.value = true;
   } catch (e: any) {
+    const m = e?.response?.data?.message;
     error.value =
-      e?.response?.data?.message ??
+      (Array.isArray(m) ? m[0] : m) ??
       "No pudimos crear la cuenta. Intentá de nuevo en un momento.";
   } finally {
     cargando.value = false;
@@ -231,8 +240,8 @@ const reenviar = async () => {
                       variant="outlined"
                       color="primary"
                       type="password"
-                      :rules="[r.isRequired]"
-                      hint="Al menos 8 caracteres"
+                      :rules="[r.isRequired, r.isPassword]"
+                      hint="Entre 10 y 72 caracteres"
                       persistent-hint
                       autocomplete="new-password"
                     />

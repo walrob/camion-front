@@ -8,3 +8,8 @@ Desarrollado y administrado por NorthAr Consulting.
 
 - [Manual de usuario para IA](https://www.camionex.com.ar/manual-camionex-ia.md): el manual completo en un solo Markdown, organizado por módulo y con cada tarea escrita como pregunta, ruta de menús y pasos numerados.
 - [Manual de usuario (HTML)](https://www.camionex.com.ar/docs/manual/manual.html): la misma información, para leer o imprimir.
+
+## Seguridad
+
+- [Seguridad](https://www.camionex.com.ar/seguridad): cómo se aíslan los datos entre empresas, verificación en dos pasos, bloqueo por intentos, registro de actividad, sello de las planillas firmadas, dónde se guardan los datos y cómo se descargan completos ("Mis datos").
+- [security.txt](https://www.camionex.com.ar/.well-known/security.txt): contacto para reportar vulnerabilidades.

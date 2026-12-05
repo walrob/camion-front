@@ -23,9 +23,6 @@ theme.change(newTheme);
 <template>
   <v-locale-provider>
     <v-app>
-      <!-- Aviso permanente si se está viendo la cuenta de un cliente. Va
-           primero: es un ítem del layout que corre al app bar y al drawer. -->
-      <SharedImpersonationBanner />
       <!-- Layout principal -->
       <LayoutFullMain />
 
@@ -49,6 +46,9 @@ theme.change(newTheme);
           <v-btn variant="text" @click="snackbar.state = false"> X </v-btn>
         </template>
       </v-snackbar>
+      <!-- Contraseña temporal y 2FA obligatoria: diálogos bloqueantes. -->
+      <AccountFirstPasswordDialog />
+      <AccountMfaSetupDialog />
     </v-app>
   </v-locale-provider>
 </template>
