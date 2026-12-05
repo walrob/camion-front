@@ -1,7 +1,6 @@
 import { createVuetify } from "vuetify";
 import { es } from "vuetify/locale";
 import "@mdi/font/css/materialdesignicons.css";
-import PerfectScrollbar from "vue3-perfect-scrollbar";
 import "@/scss/style.scss";
 import { FleetLight } from "@/theme/LightTheme";
 import { FleetDark } from "@/theme/DarkTheme";
@@ -76,7 +75,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     },
   });
   nuxtApp.vueApp.use(vuetify);
-  nuxtApp.vueApp.use(PerfectScrollbar);
   // Los íconos de Tabler NO se registran globales: `app.use(VueTablerIcons)`
   // metía los ~4.000 íconos en el bundle de todas las páginas, y cada pantalla
   // ya importa por nombre los pocos que usa.

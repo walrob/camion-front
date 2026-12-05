@@ -369,7 +369,9 @@ Marcar cuando esté hecho en producción.
 - [ ] Revisar la consola del navegador en producción unos días por violaciones de la CSP Report-Only y pasarla a obligatoria.
 - [ ] Sacar `SEED_ADMIN_PASSWORD` y `SEED_SUPERADMIN_PASSWORD` del `.env.production` si ya no se usan.
 - [ ] S3: crear o usar un rol IAM de instancia acotado al bucket de CamioNex y borrar `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` del `.env.production`. Ojo: el EC2 es compartido con Aturna y Supernatu, así que el rol tiene que cubrir los buckets de todos o usar un perfil por app.
-- [ ] GitHub Actions: fijar `actions/checkout` y `actions/setup-node` por SHA en los dos repos; agregar gitleaks; reemplazar `ssh-keyscan` por un `known_hosts` guardado en un secret.
+- [x] GitHub Actions: `actions/checkout` y `actions/setup-node` fijadas por SHA en los dos repos; gitleaks en `.github/workflows/secretos.yml` (2026-12-05).
+- [ ] Reemplazar `ssh-keyscan` por un `known_hosts` guardado en un secret (hace falta crear el secret con la huella del EC2).
+- [ ] Activar secret scanning y push protection en los dos repos (GitHub → Settings → Code security).
 - [x] Headers: van en el código (helmet en el back, `routeRules` en el front), no en nginx. Si nginx agrega alguno, sacar el repetido.
 
 ---
@@ -382,9 +384,9 @@ Marcar cuando esté hecho en producción.
 | H2 | Bucket privado, cifrado, versionado y con lifecycle de 35 días; revisar en especial `erp_images/` (un comentario dice que es público). **Aplicado 2026-12-05:** ver "Cambios en AWS" | `aws s3api get-public-access-block`, `get-bucket-encryption`, `get-bucket-versioning`, `get-bucket-lifecycle-configuration` con `--bucket <bucket>` |
 | H3 | HTTPS en todo, 80 → 443, HSTS | server block de nginx de camionex. **2026-12-05:** redirecciones OK; HSTS sale del código al deployar |
 | K1 | Qué headers agrega nginx | `curl -sI https://www.camionex.com.ar` y `curl -sI https://www.camionex.com.ar/api/v1/plans/public`. **2026-12-05:** ninguno (la API todavía manda `X-Powered-By: Express`, se va con el deploy) |
-| H4 | Prueba de restauración documentada con fecha | si no hay, hacerla y documentarla (referencia: `front-veterinaria/docs/pruebas-restauracion.md`) |
+| H4 | Prueba de restauración documentada con fecha. **Hecho 2026-12-05:** `docs/pruebas-restauracion.md` | si no hay, hacerla y documentarla (referencia: `front-veterinaria/docs/pruebas-restauracion.md`) |
 | H6 | Usuario MySQL de sólo lectura para soporte, `.cnf` fuera del repo | consola de la base |
-| N2 | Secret scanning activado | GitHub → Settings → Code security, en los dos repos |
+| N2 | Secret scanning activado. **2026-12-05:** gitleaks en CI; falta el de GitHub | GitHub → Settings → Code security, en los dos repos |
 | N3 | Permisos del usuario o rol dueño de la access key de S3, sin `*`. **OK 2026-12-05** | IAM → Users/Roles → políticas |
 | O1 | Registro de las bases ante la AAIP | trámite AAIP |
 | O5 | SPF, DKIM y DMARC (`p=quarantine` o más). **Confirmado 2026-12-05** | `nslookup -type=txt camionex.com.ar`, `nslookup -type=txt _dmarc.camionex.com.ar`, selector DKIM del SMTP |
@@ -448,7 +450,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | D4 | ✅ | — | |
 | D5 | ✅ | 2.4 |  |
 | D6 | ✅ | 2.5 |  |
-| D7 | ⚠️ | 2.6 | 60 s; adjuntos 300 s por la reproducción de video; bucket ❓ |
+| D7 | ✅ | 2.6 | 60 s; adjuntos 300 s por la reproducción de video; bucket privado (2026-12-05) |
 | E1 | ✅ | 2.11 |  |
 | E2 | ✅ | — | |
 | F1 | ✅ | 3.2 | interceptor global |
@@ -462,7 +464,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | H1 | ✅ | AWS | `database-turnos`: sin acceso público, cifrada, backups de 35 días, protección contra borrado (2026-12-05) |
 | H2 | ✅ | AWS | `wr-camionex-files`: Block Public Access completo y sin política pública, cifrado AES256, versionado y lifecycle de 35 días para versiones viejas (aplicado 2026-12-05) |
 | H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) |
-| H4 | ❓ | AWS | |
+| H4 | ✅ | AWS | `docs/pruebas-restauracion.md`: S3 probado el 2026-12-05; RDS (compartida) probada por Aturna el 2026-11-21, sin verificar contenido. Próxima: marzo 2027 |
 | H5 | ✅ | 2.9 | clave hardcodeada eliminada; la de S3 es de un usuario dedicado con permisos mínimos |
 | H6 | ❓ | AWS | |
 | I1 | ✅ | 3.4 |  |
@@ -490,10 +492,10 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | M5 | ✅ | 2.5 |  |
 | M6 | ✅ | — | |
 | M7 | ✅ | — | escucha en 127.0.0.1 |
-| N1 | ⚠️ | 2.10 | quedan moderadas y de build; Dependabot activo al pushear |
-| N2 | ❌ | deploy | |
+| N1 | ⚠️ | 2.10 | 2026-12-05: el front no tiene altas en producción (se sacó `vue3-perfect-scrollbar`, sin uso, y override de `ws`); quedan moderadas de build. Back: 35 moderadas de `glob`/`minimatch` vía typeorm y el mailer (patrones fijos, se arreglan con mayores). Dependabot activo |
+| N2 | ⚠️ | deploy | gitleaks en cada push y PR (`.github/workflows/secretos.yml`, sólo commits nuevos); falta activar secret scanning en GitHub |
 | N3 | ✅ | 2.9 | usuario `s3-camionex` con `s3:GetObject`/`PutObject` sólo sobre `wr-camionex-files/*`. Sigue siendo una clave estática: el rol IAM es opcional |
-| N4 | ⚠️ | deploy | tags, no SHA |
+| N4 | ✅ | — | actions fijadas por SHA en los dos repos (2026-12-05); Dependabot las actualiza |
 | O1 | ⚠️ | AWS | política OK; registro AAIP ❓ |
 | O2 | ⚠️ | — | psicofísico = dato de salud; contemplarlo en términos |
 | O3 | ✅ | 3.7 |  |
@@ -509,4 +511,5 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | 2026-12-05 | Fases 0 a 3 (código, back y front) | sin commitear | |
 | 2026-12-05 | 3.3 papelera; H3, K1 y O5 verificados desde afuera | back c1922a0, front dba93bb (dev) | |
 | 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS | front 0a11010 | |
-| 2026-12-05 | H2 aplicado (bucket privado, versionado, lifecycle); foto de perfil con link firmado | | Pendientes: GuardDuty, H4, H6, N2 y el checklist de deploy |
+| 2026-12-05 | H2 aplicado (bucket privado, versionado, lifecycle); foto de perfil con link firmado | front e299a91, back 211ec8a | |
+| 2026-12-05 | H4 (prueba de restauración de S3), N4 (actions por SHA), gitleaks, dependencias del front | | Pendientes: GuardDuty, H6, secret scanning de GitHub, `known_hosts` y el checklist de deploy |
