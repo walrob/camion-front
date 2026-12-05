@@ -175,7 +175,7 @@ desde RRHH) y nada obliga a cambiarla.
 ### [x] 1.9 Captcha · B6
 
 - [x] reCAPTCHA v3 (o Turnstile) en login, alta de empresa y forgot-password.
-- **Deploy:** `RECAPTCHA_SECRET` en el back y la site key en el front.
+- **Deploy:** por ahora **apagado**, como en Aturna y DataHilo. Para activarlo más adelante: `RECAPTCHA_SECRET_KEY` en el back y `NUXT_PUBLIC_RECAPTCHA_SITE_KEY` en el front, las dos juntas.
 
 
 **Hecho 2026-12-05.** `@Captcha(action)` (reCAPTCHA v3, header `x-captcha-token`) en login, alta de empresa y forgot-password; sólo actúa si `RECAPTCHA_SECRET_KEY` está configurada. Front: `composables/useCaptcha.ts`, sin site key no carga nada.
@@ -362,8 +362,9 @@ Marcar cuando esté hecho en producción.
 
 - [ ] Rotar `JWT_SECRET` al subir la fase 0 (cierra todas las sesiones y mata cualquier token de reset ya emitido). Hace falta: un token viejo sin `tv` cuenta como versión 0 y seguiría valiendo hasta vencer (1 día).
 - [ ] Migraciones `1788700000000-SecurityHardening` (seguridad de cuentas y 2FA) y `1788800000000-IntegritySeal` (sello). Corren solas al arrancar (`migrationsRun`). Al arrancar, el back sella las planillas ya firmadas.
-- [ ] Variables nuevas del back: `ENCRYPTION_KEY` (texto aleatorio de 32 caracteres o más, p. ej. `openssl rand -base64 48`; sin ella no hay 2FA y no se exige al superadmin), `RECAPTCHA_SECRET_KEY` y opcional `RECAPTCHA_MIN_SCORE` (0.5 por defecto). `PASSWORD_PWNED_CHECK` sólo para apagar el chequeo de filtraciones (tests).
-- [ ] Variables nuevas del front: `NUXT_PUBLIC_RECAPTCHA_SITE_KEY`, como **Variable del repositorio en GitHub** (el workflow la pasa al build). Tiene que ir junto con la secret del back: si el back la tiene y el front no, el login queda rechazado. Más adelante, `NUXT_CSP_ENFORCE=true`. `NUXT_BASE_URL_FILES` ya no se usa.
+- [ ] Variables nuevas del back: `ENCRYPTION_KEY` (texto aleatorio de 32 caracteres o más, p. ej. `openssl rand -base64 48`; sin ella no hay 2FA y no se exige al superadmin), `PASSWORD_PWNED_CHECK` sólo para apagar el chequeo de filtraciones (tests).
+- [ ] Front: más adelante, `NUXT_CSP_ENFORCE=true`. `NUXT_BASE_URL_FILES` ya no se usa (se puede borrar de las Variables del repo).
+- Captcha: queda apagado por ahora (igual que en Aturna y DataHilo). Para activarlo, `RECAPTCHA_SECRET_KEY` (y opcional `RECAPTCHA_MIN_SCORE`, 0.5 por defecto) en el back y `NUXT_PUBLIC_RECAPTCHA_SITE_KEY` como Variable del repo del front, **las dos juntas**: si el back la tiene y el front no, el login queda rechazado.
 - [ ] Dar de alta la 2FA del superadmin al primer ingreso (el sistema la pide).
 - [ ] Revisar la consola del navegador en producción unos días por violaciones de la CSP Report-Only y pasarla a obligatoria.
 - [ ] Sacar `SEED_ADMIN_PASSWORD` y `SEED_SUPERADMIN_PASSWORD` del `.env.production` si ya no se usan.
@@ -435,7 +436,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | B3 | ✅ | 1.6 |  |
 | B4 | ✅ | 1.4 | bloqueo y baja cortan la sesión |
 | B5 | ✅ | 1.7 |  |
-| B6 | ✅ | 1.9 | activo con `RECAPTCHA_SECRET_KEY` (deploy) |
+| B6 | ⚠️ | 1.9 | implementado pero apagado por decisión (igual que Aturna y DataHilo); se activa con las claves |
 | B7 | ✅ | — | `@Auth` en todo salvo lo público a propósito |
 | C1 | ✅ | 1.1 | tres capas |
 | C2 | ✅ | 1.1 | JWT verificado en el tracker |

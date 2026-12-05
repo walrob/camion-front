@@ -49,8 +49,8 @@ jobs:
         env:
           NODE_ENV: production
           NUXT_BASE_URL: ${{ vars.NUXT_BASE_URL || 'https://www.camionex.com.ar/api/v1/' }}
-          # Sin ella el captcha no se carga y el back (con RECAPTCHA_SECRET_KEY)
-          # rechaza el login, el alta y la recuperación de contraseña.
+          # Captcha (reCAPTCHA v3): vacía = apagado, que es lo que se usa por
+          # ahora. Si se carga, va junto con RECAPTCHA_SECRET_KEY del back.
           NUXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NUXT_PUBLIC_RECAPTCHA_SITE_KEY }}
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
           GA_ENABLED: ${{ vars.GA_ENABLED }}
