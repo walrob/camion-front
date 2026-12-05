@@ -26,7 +26,7 @@ Según lo que pasó, en este orden:
 |---|---|
 | Se sospecha que alguien usa sesiones ajenas o hay un fallo de autenticación | Rotar `JWT_SECRET` (en el `.env.production` del servidor y `pm2 reload camionex-back --update-env`). Cierra **todas** las sesiones, también las de la app del chofer, y anula los links para recuperar la contraseña |
 | Una cuenta concreta está comprometida | Bloquear al usuario desde Equipo o RRHH (corta su sesión al instante: sube su versión de sesión) o restablecerle la contraseña. Para una empresa entera: superadmin → Empresas → Cambiar estado |
-| Se filtró la clave de S3 (`AWS_ACCESS_KEY_ID`) | Desactivar la clave en IAM, crear otra, actualizar el secret y deployar. Revisar en CloudTrail (si está activo) qué se hizo con la clave vieja |
+| Se filtró la clave de S3 (`AWS_ACCESS_KEY_ID`) | Desactivar la clave en IAM, crear otra, actualizar el secret y deployar. Revisar en CloudTrail (`northar-trail`) qué se hizo con la clave vieja. Es la del usuario IAM `s3-camionex`, que sólo puede leer y escribir en `wr-camionex-files` |
 | Se filtró la contraseña de la base (`DB_PASSWORD`) | Cambiarla en RDS, actualizar el secret y deployar. La base no es pública, así que además hay que revisar quién tuvo acceso al EC2. La RDS es compartida: avisar en los otros productos |
 | Se filtró `MP_ACCESS_TOKEN`, `MP_CLIENT_SECRET` o `MP_WEBHOOK_SECRET` | Regenerarlos en Mercado Pago, actualizar los secrets y deployar. Revisar en Mercado Pago los cobros y las suscripciones de esos días y la tabla `mp_webhook_events` |
 | Se filtró `ENCRYPTION_KEY` | Los secretos de la verificación en dos pasos quedan expuestos (también hace falta la base para usarlos). Poner una clave nueva y pedir a quienes la tienen activa que la vuelvan a configurar: con la clave nueva los secretos viejos no se descifran, así que hay que limpiar las columnas `totp*` de esos usuarios |
@@ -55,14 +55,14 @@ Dónde mirar:
 - **Logs de pm2** en el EC2: `pm2 logs camionex-back --lines 2000`. En
   producción sólo quedan errores y advertencias.
 - **Logs de nginx** en el EC2 (`/var/log/nginx/`): los pedidos por IP.
-- **CloudTrail**, una vez activado: las acciones sobre la cuenta de AWS.
+- **CloudTrail** (`northar-trail`, todas las regiones): las acciones sobre la cuenta de AWS.
 - **GuardDuty**, una vez activado: las alertas de comportamiento raro.
 - **Backups:**
   - RDS permite restaurar a cualquier minuto de los últimos 35 días en una
     instancia aparte, para comparar sin tocar producción.
-  - El bucket `wr-camionex-files`: confirmar si tiene versionado activo
-    (auditoría, sección AWS, H2). Hasta confirmarlo, no contar con versiones
-    anteriores de los archivos.
+  - El bucket `wr-camionex-files` **no** tiene versionado (revisado el
+    2026-12-05, auditoría H2): un archivo pisado o borrado no se recupera
+    desde S3.
 
 Anotar en un documento, con la hora: qué se vio, qué se hizo y quién lo hizo.
 

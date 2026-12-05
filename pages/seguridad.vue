@@ -5,9 +5,10 @@
  *
  * - Base de datos: la RDS compartida `database-turnos` (sa-east-1), sin acceso
  *   público, cifrada con KMS y con backups de 35 días; verificado en AWS el
- *   2026-11-21 y el 2026-11-29 (ver docs de DataHilo/Aturna). El bucket
- *   `wr-camionex-files` **no** está verificado todavía (versionado, cifrado):
- *   por eso acá no se promete nada sobre la copia de los archivos.
+ *   2026-11-21, el 2026-11-29 y el 2026-12-05. El bucket `wr-camionex-files`
+ *   está cifrado pero **sin versionado** (2026-12-05): por eso acá no se
+ *   promete nada sobre la copia de los archivos. "Almacenamiento privado"
+ *   exige quitar la política pública de `images/*` (auditoría, H2).
  * - HTTPS: el sitio y la API sólo se sirven por https (nginx).
  * - Aislamiento por empresa: TenantRepository + tests de multiempresa (back).
  * - Contraseñas, bloqueo por intentos, filtraciones, 2FA, cierre de sesiones:
