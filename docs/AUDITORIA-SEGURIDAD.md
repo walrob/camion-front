@@ -1,4 +1,4 @@
-| N3 | ✅ | 2.9 | usuario `s3-camionex` (clave del .env, últimos 4: C67U) con `s3:GetObject`/`PutObject` sólo sobre `wr-camionex-files/*`. Sigue siendo una clave estática: el rol IAM es opcional || H5 | ✅ | 2.9 | clave hardcodeada eliminada; la de S3 es de un usuario dedicado con permisos mínimos || H2 | ❌ | AWS | `wr-camionex-files`: cifrado AES256 ✅; Block Public Access apagado y política pública de lectura sobre `images/*` (hoy vacía y sin uso en el código); sin versionado ni lifecycle (2026-12-05) || H1 | ✅ | AWS | `database-turnos`: sin acceso público, cifrada, backups de 35 días, protección contra borrado (2026-12-05) || O5 | ✅ | AWS | camionex.com.ar no manda mail: MX nulo, `spf -all`, DMARC `reject`. El remitente northar.com.ar: SPF de Zoho, DKIM `zmail` y DMARC `quarantine` (2026-12-05) || K1 | ⚠️ | 2.2 | nginx no agrega headers (2026-12-05): los pone el código al deployar; CSP en Report-Only || H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) || G4 | ✅ | 3.3 | papelera |# Auditoría de seguridad — CamioNex
+# Auditoría de seguridad — CamioNex
 
 Auditoría del front (`front-camion`) y del back (`back-camion`) contra el
 lineamiento de seguridad de Northar (skill `auditoria-seguridad`).
@@ -363,7 +363,7 @@ Marcar cuando esté hecho en producción.
 - [ ] Rotar `JWT_SECRET` al subir la fase 0 (cierra todas las sesiones y mata cualquier token de reset ya emitido). Hace falta: un token viejo sin `tv` cuenta como versión 0 y seguiría valiendo hasta vencer (1 día).
 - [ ] Migraciones `1788700000000-SecurityHardening` (seguridad de cuentas y 2FA) y `1788800000000-IntegritySeal` (sello). Corren solas al arrancar (`migrationsRun`). Al arrancar, el back sella las planillas ya firmadas.
 - [ ] Variables nuevas del back: `ENCRYPTION_KEY` (texto aleatorio de 32 caracteres o más, p. ej. `openssl rand -base64 48`; sin ella no hay 2FA y no se exige al superadmin), `RECAPTCHA_SECRET_KEY` y opcional `RECAPTCHA_MIN_SCORE` (0.5 por defecto). `PASSWORD_PWNED_CHECK` sólo para apagar el chequeo de filtraciones (tests).
-- [ ] Variables nuevas del front: `NUXT_PUBLIC_RECAPTCHA_SITE_KEY` (tiene que ir junto con la secret del back: si el back la tiene y el front no, el login queda rechazado). Más adelante, `NUXT_CSP_ENFORCE=true`.
+- [ ] Variables nuevas del front: `NUXT_PUBLIC_RECAPTCHA_SITE_KEY`, como **Variable del repositorio en GitHub** (el workflow la pasa al build). Tiene que ir junto con la secret del back: si el back la tiene y el front no, el login queda rechazado. Más adelante, `NUXT_CSP_ENFORCE=true`. `NUXT_BASE_URL_FILES` ya no se usa.
 - [ ] Dar de alta la 2FA del superadmin al primer ingreso (el sistema la pide).
 - [ ] Revisar la consola del navegador en producción unos días por violaciones de la CSP Report-Only y pasarla a obligatoria.
 - [ ] Sacar `SEED_ADMIN_PASSWORD` y `SEED_SUPERADMIN_PASSWORD` del `.env.production` si ya no se usan.
@@ -378,7 +378,7 @@ Marcar cuando esté hecho en producción.
 | Punto | Qué confirmar | Dónde |
 |---|---|---|
 | H1 | RDS sin acceso público, cifrada con KMS, backups de 35 días, PITR. **OK 2026-12-05** | `aws rds describe-db-instances --query "DBInstances[].[DBInstanceIdentifier,PubliclyAccessible,StorageEncrypted,KmsKeyId,BackupRetentionPeriod]"` |
-| H2 | Bucket privado, cifrado, versionado y con lifecycle de 35 días; revisar en especial `erp_images/` (un comentario dice que es público). **2026-12-05:** cifrado sí; público en `images/*` (vacío), sin versionado ni lifecycle → ver "Cambios propuestos en AWS" | `aws s3api get-public-access-block`, `get-bucket-encryption`, `get-bucket-versioning`, `get-bucket-lifecycle-configuration` con `--bucket <bucket>` |
+| H2 | Bucket privado, cifrado, versionado y con lifecycle de 35 días; revisar en especial `erp_images/` (un comentario dice que es público). **Aplicado 2026-12-05:** ver "Cambios en AWS" | `aws s3api get-public-access-block`, `get-bucket-encryption`, `get-bucket-versioning`, `get-bucket-lifecycle-configuration` con `--bucket <bucket>` |
 | H3 | HTTPS en todo, 80 → 443, HSTS | server block de nginx de camionex. **2026-12-05:** redirecciones OK; HSTS sale del código al deployar |
 | K1 | Qué headers agrega nginx | `curl -sI https://www.camionex.com.ar` y `curl -sI https://www.camionex.com.ar/api/v1/plans/public`. **2026-12-05:** ninguno (la API todavía manda `X-Powered-By: Express`, se va con el deploy) |
 | H4 | Prueba de restauración documentada con fecha | si no hay, hacerla y documentarla (referencia: `front-veterinaria/docs/pruebas-restauracion.md`) |
@@ -390,15 +390,19 @@ Marcar cuando esté hecho en producción.
 
 ---
 
-## Cambios propuestos en AWS (2026-12-05, sin aplicar)
+## Cambios en AWS (2026-12-05)
 
-Revisión de sólo lectura hecha el 2026-12-05. Cambios a aplicar en la cuenta (con confirmación):
+Aplicados el 2026-12-05 sobre el bucket `wr-camionex-files`:
 
-1. **Bucket `wr-camionex-files` privado:** borrar la política `AllowPublicReadImages` (lectura pública de `images/*`) y activar Block Public Access. Hoy no expone nada (`images/` sólo tiene el marcador de carpeta y el código no escribe ahí), pero cualquier archivo que cayera ahí quedaría público. `/seguridad` afirma que el almacenamiento es privado.
-2. **Versionado del bucket** y lifecycle que borre las versiones viejas a los 35 días (igual que Aturna y DataHilo). Recién ahí `/seguridad` puede hablar de copia de los archivos.
-3. **GuardDuty:** no está activo en sa-east-1 (CloudTrail sí: `northar-trail`, multirregión). Tiene costo.
+- [x] Se borró la política `AllowPublicReadImages` (lectura pública de `images/*`, carpeta vacía y sin uso en el código) y se activó Block Public Access completo.
+- [x] Versionado activo y regla de lifecycle `versiones-viejas-35-dias`: borra las versiones viejas a los 35 días, los marcadores de borrado huérfanos y las subidas multiparte incompletas a los 7 días.
 
-Otro hallazgo: en el front, `NUXT_BASE_URL_FILES` apunta al bucket de Aturna (`wr-turnos-gestor`). `returnUrlImg` (avatar, logo) arma URLs públicas contra ese bucket, y los avatares y logos de CamioNex se suben a `wr-camionex-files/erp_images/`, que es privado: esas imágenes no se van a ver. Hay que servirlas con URL firmada desde el back, no hacer público el bucket.
+Pendiente:
+
+- [ ] **GuardDuty:** no está activo en sa-east-1 (CloudTrail sí: `northar-trail`, multirregión). Tiene costo mensual (30 días de prueba): decidirlo a nivel cuenta, porque cubre también a Aturna, DataHilo y Supernatu.
+- [ ] El usuario IAM `backend-s3-user` (clave de 2025-08-13) se sigue usando, pero sobre `wr-test-turnos` (pruebas de Aturna): no es de CamioNex. Revisarlo desde Aturna.
+
+Corregido en el código: el front armaba la URL de la foto de perfil con `NUXT_BASE_URL_FILES`, que apuntaba al bucket de Aturna (`wr-turnos-gestor`), así que no se veía. Ahora el back manda un link firmado de 12 horas en el login y en `GET /auth/session` (`avatar`), y `returnUrlImg` sólo acepta URLs https. `NUXT_BASE_URL_FILES` ya no se usa: se puede borrar de las Variables del repo en GitHub. El logo de la empresa sólo se usa en los PDF, que el back arma leyendo el archivo de S3.
 
 ---
 
@@ -453,12 +457,12 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | G1 | ✅ | 3.3 |  |
 | G2 | ✅ | 3.3 | inmutable y sellado |
 | G3 | N/A | — | sin registros migrados |
-| G4 | ⚠️ | 3.3 | sin restauración |
-| H1 | ❓ | AWS | |
-| H2 | ❓ | AWS | |
-| H3 | ❓ | AWS | |
+| G4 | ✅ | 3.3 | papelera (módulo trash) |
+| H1 | ✅ | AWS | `database-turnos`: sin acceso público, cifrada, backups de 35 días, protección contra borrado (2026-12-05) |
+| H2 | ✅ | AWS | `wr-camionex-files`: Block Public Access completo y sin política pública, cifrado AES256, versionado y lifecycle de 35 días para versiones viejas (aplicado 2026-12-05) |
+| H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) |
 | H4 | ❓ | AWS | |
-| H5 | ⚠️ | 2.9 | clave hardcodeada eliminada; falta rol IAM |
+| H5 | ✅ | 2.9 | clave hardcodeada eliminada; la de S3 es de un usuario dedicado con permisos mínimos |
 | H6 | ❓ | AWS | |
 | I1 | ✅ | 3.4 |  |
 | J | ✅ | 3.5 |  |
@@ -467,7 +471,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 
 | # | Estado | Tarea | Nota |
 |---|---|---|---|
-| K1 | ⚠️ | 2.2 | CSP Report-Only; pasar a obligatoria |
+| K1 | ⚠️ | 2.2 | nginx no agrega headers (2026-12-05): los pone el código al deployar; CSP en Report-Only |
 | K2 | ✅ | 2.1 |  |
 | K3 | ⚠️ | 2.1 | sigue en `localStorage` (Capacitor); mitigado por 2.1 y la CSP |
 | K4 | ✅ | — | con test |
@@ -487,13 +491,13 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | M7 | ✅ | — | escucha en 127.0.0.1 |
 | N1 | ⚠️ | 2.10 | quedan moderadas y de build; Dependabot activo al pushear |
 | N2 | ❌ | deploy | |
-| N3 | ⚠️ | 2.9 | access key estática |
+| N3 | ✅ | 2.9 | usuario `s3-camionex` con `s3:GetObject`/`PutObject` sólo sobre `wr-camionex-files/*`. Sigue siendo una clave estática: el rol IAM es opcional |
 | N4 | ⚠️ | deploy | tags, no SHA |
 | O1 | ⚠️ | AWS | política OK; registro AAIP ❓ |
 | O2 | ⚠️ | — | psicofísico = dato de salud; contemplarlo en términos |
 | O3 | ✅ | 3.7 |  |
 | O4 | ✅ | 3.6 |  |
-| O5 | ❓ | AWS | |
+| O5 | ✅ | AWS | camionex.com.ar no manda mail: MX nulo, `spf -all`, DMARC `reject`. El remitente northar.com.ar: SPF de Zoho, DKIM `zmail` y DMARC `quarantine` (2026-12-05) |
 
 ---
 
@@ -503,4 +507,5 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 |---|---|---|---|
 | 2026-12-05 | Fases 0 a 3 (código, back y front) | sin commitear | |
 | 2026-12-05 | 3.3 papelera; H3, K1 y O5 verificados desde afuera | back c1922a0, front dba93bb (dev) | |
-| 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS (sólo lectura) | | H2 con cambios propuestos; pendientes H4, H6, N2 y el checklist de deploy |
+| 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS | front 0a11010 | |
+| 2026-12-05 | H2 aplicado (bucket privado, versionado, lifecycle); foto de perfil con link firmado | | Pendientes: GuardDuty, H4, H6, N2 y el checklist de deploy |

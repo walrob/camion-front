@@ -6,9 +6,8 @@
  * - Base de datos: la RDS compartida `database-turnos` (sa-east-1), sin acceso
  *   público, cifrada con KMS y con backups de 35 días; verificado en AWS el
  *   2026-11-21, el 2026-11-29 y el 2026-12-05. El bucket `wr-camionex-files`
- *   está cifrado pero **sin versionado** (2026-12-05): por eso acá no se
- *   promete nada sobre la copia de los archivos. "Almacenamiento privado"
- *   exige quitar la política pública de `images/*` (auditoría, H2).
+ *   es privado (Block Public Access), cifrado y con versionado y lifecycle de
+ *   35 días: verificado y aplicado el 2026-12-05 (auditoría, H2).
  * - HTTPS: el sitio y la API sólo se sirven por https (nginx).
  * - Aislamiento por empresa: TenantRepository + tests de multiempresa (back).
  * - Contraseñas, bloqueo por intentos, filtraciones, 2FA, cierre de sesiones:
@@ -232,7 +231,9 @@ useDatosEstructurados({
       Los archivos (documentos, fotos, audios, firmas) se guardan en un
       almacenamiento privado: sólo se abren con un link temporal que genera el
       sistema para quien tiene permiso, y que vence en minutos. Cada archivo
-      que se sube se revisa por su contenido, no sólo por su nombre.
+      que se sube se revisa por su contenido, no sólo por su nombre. Si un
+      archivo se reemplaza o se borra, la versión anterior se conserva 35
+      días.
     </p>
 
     <h2 id="tus-datos">5. Tus datos son tuyos</h2>

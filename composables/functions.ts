@@ -175,19 +175,15 @@ export const generarHorasIntervalo = (
 };
 
 /**
- * URL pública de un archivo subido.
+ * URL para mostrar una imagen subida (foto de perfil).
  *
- * `useRuntimeConfig()` se llama **adentro** de la función y no al importar el
- * módulo: los composables de Nuxt necesitan una instancia activa, y a nivel de
- * módulo no hay ninguna. En el navegador el error pasaba desapercibido, pero al
- * renderizar en el servidor tiraba "[nuxt] instance unavailable" e impedía
- * pre-renderizar la landing entera.
+ * El bucket es privado: el back manda un link temporal ya firmado (https) y se
+ * usa tal cual. Una key suelta (`erp_images/…`) no se puede abrir, así que no
+ * se arma ninguna URL con ella: devuelve `undefined` y se ve la imagen por
+ * defecto.
  */
-export const returnUrlImg = (value: string | undefined) => {
-  if (!value) return undefined;
-  const config = useRuntimeConfig();
-  return config.public.apiFilesUrl + value;
-};
+export const returnUrlImg = (value: string | null | undefined): string | undefined =>
+  value && value.startsWith("https://") ? value : undefined;
 
 export function isImage(url?: string): boolean {
   return !!url && /\.(jpeg|jpg|png|gif|webp)$/i.test(url);

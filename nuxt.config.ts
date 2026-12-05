@@ -232,7 +232,6 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBaseUrl: process.env.NUXT_BASE_URL,
-      apiFilesUrl: process.env.NUXT_BASE_URL_FILES,
       gaMeasurementId: process.env.GA_MEASUREMENT_ID,
       gaEnabled: process.env.GA_ENABLED === "true",
       // reCAPTCHA v3 (composables/useCaptcha.ts). Sin ella no se carga.

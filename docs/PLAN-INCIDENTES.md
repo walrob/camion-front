@@ -60,9 +60,9 @@ Dónde mirar:
 - **Backups:**
   - RDS permite restaurar a cualquier minuto de los últimos 35 días en una
     instancia aparte, para comparar sin tocar producción.
-  - El bucket `wr-camionex-files` **no** tiene versionado (revisado el
-    2026-12-05, auditoría H2): un archivo pisado o borrado no se recupera
-    desde S3.
+  - El bucket `wr-camionex-files` tiene versionado desde el 2026-12-05: un
+    archivo pisado o borrado se recupera desde sus versiones anteriores
+    durante 35 días (consola de S3 → "Mostrar versiones").
 
 Anotar en un documento, con la hora: qué se vio, qué se hizo y quién lo hizo.
 

@@ -43,7 +43,6 @@ const S3 = ["https://*.s3.sa-east-1.amazonaws.com", "https://*.s3.amazonaws.com"
 /** Se llama desde nuxt.config después de cargar el .env: al importar todavía no existe. */
 export function securityHeaders(): Record<string, string> {
   const api = originOf(process.env.NUXT_BASE_URL);
-  const files = originOf(process.env.NUXT_BASE_URL_FILES);
   // socket.io sube de long-polling a WebSocket contra el mismo host de la API.
   const apiWs = api.replace(/^http/, "ws");
 
@@ -54,13 +53,13 @@ export function securityHeaders(): Record<string, string> {
       // Vuetify y los componentes inyectan estilos inline.
       `style-src ${join("'self'", "'unsafe-inline'", GOOGLE_FONTS_CSS)}`,
       // Fotos y logos (S3), vistas previas locales (blob) y QR/firmas (data).
-      `img-src ${join("'self'", "data:", "blob:", api, files, ...S3, ...GOOGLE_ANALYTICS)}`,
+      `img-src ${join("'self'", "data:", "blob:", api, ...S3, ...GOOGLE_ANALYTICS)}`,
       `font-src ${join("'self'", "data:", GOOGLE_FONTS_FILES)}`,
-      `connect-src ${join("'self'", api, apiWs, files, ...S3, ...GOOGLE_ANALYTICS, "https://www.google.com")}`,
+      `connect-src ${join("'self'", api, apiWs, ...S3, ...GOOGLE_ANALYTICS, "https://www.google.com")}`,
       // PDFs abiertos como blob, el iframe invisible de reCAPTCHA y el manual.
-      `frame-src ${join("'self'", "blob:", files, ...S3, ...RECAPTCHA)}`,
+      `frame-src ${join("'self'", "blob:", ...S3, ...RECAPTCHA)}`,
       // Audios y videos de los adjuntos, y la grabación de notas de voz.
-      `media-src ${join("'self'", "blob:", files, ...S3)}`,
+      `media-src ${join("'self'", "blob:", ...S3)}`,
       "worker-src 'self' blob:",
       "manifest-src 'self'",
       "object-src 'none'",
