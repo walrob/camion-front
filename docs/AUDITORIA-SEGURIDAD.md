@@ -402,7 +402,7 @@ Aplicados el 2026-12-05 sobre el bucket `wr-camionex-files`:
 
 Pendiente:
 
-- [ ] **GuardDuty:** no está activo en sa-east-1 (CloudTrail sí: `northar-trail`, multirregión). Tiene costo mensual (30 días de prueba): decidirlo a nivel cuenta, porque cubre también a Aturna, DataHilo y Supernatu.
+- **GuardDuty: no se activa** (decisión del 2026-12-05, para no sumar costos). Queda CloudTrail (`northar-trail`, multirregión) para investigar.
 - [ ] El usuario IAM `backend-s3-user` (clave de 2025-08-13) se sigue usando, pero sobre `wr-test-turnos` (pruebas de Aturna): no es de CamioNex. Revisarlo desde Aturna.
 
 Corregido en el código: el front armaba la URL de la foto de perfil con `NUXT_BASE_URL_FILES`, que apuntaba al bucket de Aturna (`wr-turnos-gestor`), así que no se veía. Ahora el back manda un link firmado de 12 horas en el login y en `GET /auth/session` (`avatar`), y `returnUrlImg` sólo acepta URLs https. `NUXT_BASE_URL_FILES` ya no se usa: se puede borrar de las Variables del repo en GitHub. El logo de la empresa sólo se usa en los PDF, que el back arma leyendo el archivo de S3.
@@ -497,7 +497,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | N3 | ✅ | 2.9 | usuario `s3-camionex` con `s3:GetObject`/`PutObject` sólo sobre `wr-camionex-files/*`. Sigue siendo una clave estática: el rol IAM es opcional |
 | N4 | ✅ | — | actions fijadas por SHA en los dos repos (2026-12-05); Dependabot las actualiza |
 | O1 | ⚠️ | AWS | política OK; registro AAIP ❓ |
-| O2 | ⚠️ | — | psicofísico = dato de salud; contemplarlo en términos |
+| O2 | ✅ | — | privacidad §4 (datos de salud, art. 7 Ley 25.326) y términos §10 (el cliente limita la carga al resultado y el vencimiento). Revisado 2026-12-05 |
 | O3 | ✅ | 3.7 |  |
 | O4 | ✅ | 3.6 |  |
 | O5 | ✅ | AWS | camionex.com.ar no manda mail: MX nulo, `spf -all`, DMARC `reject`. El remitente northar.com.ar: SPF de Zoho, DKIM `zmail` y DMARC `quarantine` (2026-12-05) |
@@ -512,4 +512,5 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | 2026-12-05 | 3.3 papelera; H3, K1 y O5 verificados desde afuera | back c1922a0, front dba93bb (dev) | |
 | 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS | front 0a11010 | |
 | 2026-12-05 | H2 aplicado (bucket privado, versionado, lifecycle); foto de perfil con link firmado | front e299a91, back 211ec8a | |
-| 2026-12-05 | H4 (prueba de restauración de S3), N4 (actions por SHA), gitleaks, dependencias del front | | Pendientes: GuardDuty, H6, secret scanning de GitHub, `known_hosts` y el checklist de deploy |
+| 2026-12-05 | H4 (prueba de restauración de S3), N4 (actions por SHA), gitleaks, dependencias del front | | |
+| 2026-12-05 | O2 revisado; política de privacidad con las medidas de seguridad al día; GuardDuty descartado por costo | | Pendientes: H6, secret scanning de GitHub, `known_hosts` y el checklist de deploy |

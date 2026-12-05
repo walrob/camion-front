@@ -24,7 +24,7 @@
  */
 definePageMeta({ layout: "public" });
 
-const ACTUALIZADO = "17 de agosto de 2026";
+const ACTUALIZADO = "5 de diciembre de 2026";
 
 const SECCIONES = [
   { id: "alcance", titulo: "Alcance y nuestros dos roles" },
@@ -332,8 +332,13 @@ useDatosEstructurados(
     <ul>
       <li>cifrado de las comunicaciones mediante HTTPS;</li>
       <li>
+        cifrado de la base de datos y de los archivos almacenados, que no son
+        accesibles públicamente desde internet;
+      </li>
+      <li>
         control de acceso por perfil, de modo que cada usuario vea sólo lo que
-        su rol habilita;
+        su rol habilita, y verificación en dos pasos disponible para cualquier
+        usuario;
       </li>
       <li>
         aislamiento de la información entre empresas clientes: los datos de una
@@ -342,6 +347,10 @@ useDatosEstructurados(
       <li>registro de auditoría de las operaciones sensibles;</li>
       <li>resguardos periódicos de la información.</li>
     </ul>
+    <p>
+      El detalle de estas medidas está en la página
+      <NuxtLink to="/seguridad">Seguridad</NuxtLink>.
+    </p>
     <p>
       Ningún sistema es invulnerable. Ante un incidente de seguridad que afecte
       datos personales, lo notificaremos a la empresa cliente sin demora

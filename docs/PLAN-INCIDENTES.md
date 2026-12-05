@@ -56,7 +56,6 @@ Dónde mirar:
   producción sólo quedan errores y advertencias.
 - **Logs de nginx** en el EC2 (`/var/log/nginx/`): los pedidos por IP.
 - **CloudTrail** (`northar-trail`, todas las regiones): las acciones sobre la cuenta de AWS.
-- **GuardDuty**, una vez activado: las alertas de comportamiento raro.
 - **Backups:**
   - RDS permite restaurar a cualquier minuto de los últimos 35 días en una
     instancia aparte, para comparar sin tocar producción.
