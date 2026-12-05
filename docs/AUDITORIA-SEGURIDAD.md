@@ -1,4 +1,4 @@
-| O5 | ✅ | AWS | camionex.com.ar no manda mail: MX nulo, `spf -all`, DMARC `reject`. El remitente northar.com.ar: SPF de Zoho, DKIM `zmail` y DMARC `quarantine` (2026-12-05) || K1 | ⚠️ | 2.2 | nginx no agrega headers (2026-12-05): los pone el código al deployar; CSP en Report-Only || H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) || G4 | ✅ | 3.3 | papelera |# Auditoría de seguridad — CamioNex
+| N3 | ✅ | 2.9 | usuario `s3-camionex` (clave del .env, últimos 4: C67U) con `s3:GetObject`/`PutObject` sólo sobre `wr-camionex-files/*`. Sigue siendo una clave estática: el rol IAM es opcional || H5 | ✅ | 2.9 | clave hardcodeada eliminada; la de S3 es de un usuario dedicado con permisos mínimos || H2 | ❌ | AWS | `wr-camionex-files`: cifrado AES256 ✅; Block Public Access apagado y política pública de lectura sobre `images/*` (hoy vacía y sin uso en el código); sin versionado ni lifecycle (2026-12-05) || H1 | ✅ | AWS | `database-turnos`: sin acceso público, cifrada, backups de 35 días, protección contra borrado (2026-12-05) || O5 | ✅ | AWS | camionex.com.ar no manda mail: MX nulo, `spf -all`, DMARC `reject`. El remitente northar.com.ar: SPF de Zoho, DKIM `zmail` y DMARC `quarantine` (2026-12-05) || K1 | ⚠️ | 2.2 | nginx no agrega headers (2026-12-05): los pone el código al deployar; CSP en Report-Only || H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) || G4 | ✅ | 3.3 | papelera |# Auditoría de seguridad — CamioNex
 
 Auditoría del front (`front-camion`) y del back (`back-camion`) contra el
 lineamiento de seguridad de Northar (skill `auditoria-seguridad`).
@@ -261,10 +261,10 @@ lista blanca de tipos. La extensión y el `Content-Type` se toman del cliente
 
 
 **Hecho 2026-12-05.** `assertOwned` para `fleetId` (camiones) y `ownerId` (documentos, según el tipo); `userId` en legajos validado contra la empresa. `TenantRepository` cubre `exists`, `existsBy`, `sum`, `average`, `minimum`, `maximum`, `increment` y `decrement`, con tests.
-### [ ] 2.9 Secretos en el código · H5, N3
+### [x] 2.9 Secretos en el código · H5, N3
 
 - [x] Borrar `back/common/utils/crypto.util.ts` (clave AES hardcodeada, no se usa).
-- [ ] S3: pasar a rol IAM de instancia y quitar `accessKeyId`/`secretAccessKey` (ver deploy). **Pendiente (AWS).**
+- [x] S3: pasar a rol IAM de instancia y quitar `accessKeyId`/`secretAccessKey` (ver deploy). **Revisado 2026-12-05:** ya usa un usuario dedicado (`s3-camionex`) con permisos mínimos sobre el bucket. Pasar a rol de instancia queda como mejora opcional (el EC2 es compartido).
 
 
 **Código hecho 2026-12-05:** `crypto.util.ts` reemplazado por AES-256-GCM con `ENCRYPTION_KEY` del entorno (lo usa la 2FA). Falta el rol IAM (AWS).
@@ -377,16 +377,28 @@ Marcar cuando esté hecho en producción.
 
 | Punto | Qué confirmar | Dónde |
 |---|---|---|
-| H1 | RDS sin acceso público, cifrada con KMS, backups de 35 días, PITR | `aws rds describe-db-instances --query "DBInstances[].[DBInstanceIdentifier,PubliclyAccessible,StorageEncrypted,KmsKeyId,BackupRetentionPeriod]"` |
-| H2 | Bucket privado, cifrado, versionado y con lifecycle de 35 días; revisar en especial `erp_images/` (un comentario dice que es público) | `aws s3api get-public-access-block`, `get-bucket-encryption`, `get-bucket-versioning`, `get-bucket-lifecycle-configuration` con `--bucket <bucket>` |
+| H1 | RDS sin acceso público, cifrada con KMS, backups de 35 días, PITR. **OK 2026-12-05** | `aws rds describe-db-instances --query "DBInstances[].[DBInstanceIdentifier,PubliclyAccessible,StorageEncrypted,KmsKeyId,BackupRetentionPeriod]"` |
+| H2 | Bucket privado, cifrado, versionado y con lifecycle de 35 días; revisar en especial `erp_images/` (un comentario dice que es público). **2026-12-05:** cifrado sí; público en `images/*` (vacío), sin versionado ni lifecycle → ver "Cambios propuestos en AWS" | `aws s3api get-public-access-block`, `get-bucket-encryption`, `get-bucket-versioning`, `get-bucket-lifecycle-configuration` con `--bucket <bucket>` |
 | H3 | HTTPS en todo, 80 → 443, HSTS | server block de nginx de camionex. **2026-12-05:** redirecciones OK; HSTS sale del código al deployar |
 | K1 | Qué headers agrega nginx | `curl -sI https://www.camionex.com.ar` y `curl -sI https://www.camionex.com.ar/api/v1/plans/public`. **2026-12-05:** ninguno (la API todavía manda `X-Powered-By: Express`, se va con el deploy) |
 | H4 | Prueba de restauración documentada con fecha | si no hay, hacerla y documentarla (referencia: `front-veterinaria/docs/pruebas-restauracion.md`) |
 | H6 | Usuario MySQL de sólo lectura para soporte, `.cnf` fuera del repo | consola de la base |
 | N2 | Secret scanning activado | GitHub → Settings → Code security, en los dos repos |
-| N3 | Permisos del usuario o rol dueño de la access key de S3, sin `*` | IAM → Users/Roles → políticas |
+| N3 | Permisos del usuario o rol dueño de la access key de S3, sin `*`. **OK 2026-12-05** | IAM → Users/Roles → políticas |
 | O1 | Registro de las bases ante la AAIP | trámite AAIP |
 | O5 | SPF, DKIM y DMARC (`p=quarantine` o más). **Confirmado 2026-12-05** | `nslookup -type=txt camionex.com.ar`, `nslookup -type=txt _dmarc.camionex.com.ar`, selector DKIM del SMTP |
+
+---
+
+## Cambios propuestos en AWS (2026-12-05, sin aplicar)
+
+Revisión de sólo lectura hecha el 2026-12-05. Cambios a aplicar en la cuenta (con confirmación):
+
+1. **Bucket `wr-camionex-files` privado:** borrar la política `AllowPublicReadImages` (lectura pública de `images/*`) y activar Block Public Access. Hoy no expone nada (`images/` sólo tiene el marcador de carpeta y el código no escribe ahí), pero cualquier archivo que cayera ahí quedaría público. `/seguridad` afirma que el almacenamiento es privado.
+2. **Versionado del bucket** y lifecycle que borre las versiones viejas a los 35 días (igual que Aturna y DataHilo). Recién ahí `/seguridad` puede hablar de copia de los archivos.
+3. **GuardDuty:** no está activo en sa-east-1 (CloudTrail sí: `northar-trail`, multirregión). Tiene costo.
+
+Otro hallazgo: en el front, `NUXT_BASE_URL_FILES` apunta al bucket de Aturna (`wr-turnos-gestor`). `returnUrlImg` (avatar, logo) arma URLs públicas contra ese bucket, y los avatares y logos de CamioNex se suben a `wr-camionex-files/erp_images/`, que es privado: esas imágenes no se van a ver. Hay que servirlas con URL firmada desde el back, no hacer público el bucket.
 
 ---
 
@@ -490,4 +502,5 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | Fecha | Tarea | Commit | Nota |
 |---|---|---|---|
 | 2026-12-05 | Fases 0 a 3 (código, back y front) | sin commitear | |
-| 2026-12-05 | 3.3 papelera; H3, K1 y O5 verificados desde afuera | sin commitear | Pendientes: H1, H2, H4, H6, N2, N3 (AWS/GitHub), 2.9 rol IAM y el checklist de deploy |
+| 2026-12-05 | 3.3 papelera; H3, K1 y O5 verificados desde afuera | back c1922a0, front dba93bb (dev) | |
+| 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS (sólo lectura) | | H2 con cambios propuestos; pendientes H4, H6, N2 y el checklist de deploy |
