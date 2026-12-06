@@ -361,7 +361,7 @@ Ver la sección "Página /seguridad" más abajo.
 Marcar cuando esté hecho en producción.
 
 - [ ] Rotar `JWT_SECRET` al subir la fase 0 (cierra todas las sesiones y mata cualquier token de reset ya emitido). Hace falta: un token viejo sin `tv` cuenta como versión 0 y seguiría valiendo hasta vencer (1 día).
-- [ ] Migraciones `1788700000000-SecurityHardening` (seguridad de cuentas y 2FA) y `1788800000000-IntegritySeal` (sello). Corren solas al arrancar (`migrationsRun`). Al arrancar, el back sella las planillas ya firmadas.
+- [x] Deploy a producción el 2026-12-06 (back 46f7837, front dc0a4b6). Migraciones `1788700000000-SecurityHardening` (seguridad de cuentas y 2FA) y `1788800000000-IntegritySeal` (sello). Corren solas al arrancar (`migrationsRun`). Al arrancar, el back sella las planillas ya firmadas.
 - [ ] Variables nuevas del back: `ENCRYPTION_KEY` (texto aleatorio de 32 caracteres o más, p. ej. `openssl rand -base64 48`; sin ella no hay 2FA y no se exige al superadmin), `PASSWORD_PWNED_CHECK` sólo para apagar el chequeo de filtraciones (tests).
 - [ ] Front: más adelante, `NUXT_CSP_ENFORCE=true`. `NUXT_BASE_URL_FILES` ya no se usa (se puede borrar de las Variables del repo).
 - Captcha: queda apagado por ahora (igual que en Aturna y DataHilo). Para activarlo, `RECAPTCHA_SECRET_KEY` (y opcional `RECAPTCHA_MIN_SCORE`, 0.5 por defecto) en el back y `NUXT_PUBLIC_RECAPTCHA_SITE_KEY` como Variable del repo del front, **las dos juntas**: si el back la tiene y el front no, el login queda rechazado.
@@ -463,7 +463,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | G4 | ✅ | 3.3 | papelera (módulo trash) |
 | H1 | ✅ | AWS | `database-turnos`: sin acceso público, cifrada, backups de 35 días, protección contra borrado (2026-12-05) |
 | H2 | ✅ | AWS | `wr-camionex-files`: Block Public Access completo y sin política pública, cifrado AES256, versionado y lifecycle de 35 días para versiones viejas (aplicado 2026-12-05) |
-| H3 | ⚠️ | AWS | http y el dominio sin www redirigen 301 a https://www (2026-12-05); HSTS llega con el deploy del código (2.2) |
+| H3 | ✅ | AWS | redirecciones 301 a https://www y HSTS en el sitio y la API (producción, 2026-12-06) |
 | H4 | ✅ | AWS | `docs/pruebas-restauracion.md`: S3 probado el 2026-12-05; RDS (compartida) probada por Aturna el 2026-11-21, sin verificar contenido. Próxima: marzo 2027 |
 | H5 | ✅ | 2.9 | clave hardcodeada eliminada; la de S3 es de un usuario dedicado con permisos mínimos |
 | H6 | ❓ | AWS | |
@@ -474,7 +474,7 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 
 | # | Estado | Tarea | Nota |
 |---|---|---|---|
-| K1 | ⚠️ | 2.2 | nginx no agrega headers (2026-12-05): los pone el código al deployar; CSP en Report-Only |
+| K1 | ⚠️ | 2.2 | headers en producción desde el 2026-12-06 (HSTS, nosniff, SAMEORIGIN, Referrer y Permissions-Policy; la API sin `X-Powered-By`); falta pasar la CSP de Report-Only a obligatoria |
 | K2 | ✅ | 2.1 |  |
 | K3 | ⚠️ | 2.1 | sigue en `localStorage` (Capacitor); mitigado por 2.1 y la CSP |
 | K4 | ✅ | — | con test |
@@ -513,4 +513,5 @@ Leyenda: ✅ cumple · ⚠️ parcial · ❌ falta · ❓ a confirmar · N/A. La
 | 2026-12-05 | H1, H2, N3, CloudTrail y GuardDuty revisados en AWS | front 0a11010 | |
 | 2026-12-05 | H2 aplicado (bucket privado, versionado, lifecycle); foto de perfil con link firmado | front e299a91, back 211ec8a | |
 | 2026-12-05 | H4 (prueba de restauración de S3), N4 (actions por SHA), gitleaks, dependencias del front | | |
-| 2026-12-05 | O2 revisado; política de privacidad con las medidas de seguridad al día; GuardDuty descartado por costo | | Pendientes: H6, secret scanning de GitHub, `known_hosts` y el checklist de deploy |
+| 2026-12-05 | O2 revisado; política de privacidad con las medidas de seguridad al día; GuardDuty descartado por costo | | |
+| 2026-12-06 | Deploy a producción de todo lo anterior. El primer intento del back falló en `npm ci` (htmlnano/cssnano en el lock), corregido en 46f7837 | back 46f7837, front dc0a4b6 | Pendientes: CSP obligatoria, 2FA del superadmin, H6, secret scanning de GitHub, `known_hosts` |
