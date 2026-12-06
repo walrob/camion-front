@@ -106,7 +106,6 @@ onMounted(async () => {
           item-value="code"
           label="Monedas con las que operás"
           variant="outlined"
-          density="comfortable"
           multiple
           chips
           closable-chips
@@ -145,7 +144,6 @@ onMounted(async () => {
               item-value="code"
               label="Moneda"
               variant="outlined"
-              density="comfortable"
               hide-details
             />
           </v-col>
@@ -155,7 +153,6 @@ onMounted(async () => {
               label="Día"
               type="date"
               variant="outlined"
-              density="comfortable"
               hide-details
             />
           </v-col>
@@ -165,7 +162,6 @@ onMounted(async () => {
               :label="`Equivale a … ${monedaBase}`"
               type="number"
               variant="outlined"
-              density="comfortable"
               hide-details
             />
           </v-col>

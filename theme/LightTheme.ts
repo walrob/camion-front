@@ -33,7 +33,9 @@ const FleetLight: ThemeTypes = {
     textPrimary: "#1E293B",
     textSecondary: "#64748B",
     borderColor: "#E2E8F0",
-    inputBorder: "#CBD5E1",
+    // Vuetify le aplica opacidad 0.38 al borde en reposo (0.87 al pasar el
+    // mouse): con el gris claro de antes el campo quedaba casi invisible.
+    inputBorder: "#64748B",
     containerBg: "#ffffff",
     hoverColor: "#F1F5F9",
     surface: "#ffffff",

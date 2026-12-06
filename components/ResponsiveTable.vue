@@ -38,6 +38,7 @@
       -->
       <v-data-table
         v-else
+        class="rt-tabla"
         :headers="tableHeaders"
         :items="filteredItems"
         :loading="loading"
@@ -94,10 +95,12 @@
               <div
                 v-for="header in mobileHeaders"
                 :key="header.value"
-                class="flex justify-between border-b py-1 text-sm"
+                class="rt-campo d-flex justify-space-between align-center ga-3 py-2 text-body-1"
               >
-                <span class="font-weight-bold">{{ header.title }}: </span>
-                <span>
+                <span class="text-medium-emphasis flex-shrink-0">
+                  {{ header.title }}
+                </span>
+                <span class="text-right min-w-0" style="overflow-wrap: anywhere">
                   <slot
                     v-if="$slots[`item.${header.value}`]"
                     :name="`item.${header.value}`"
@@ -110,7 +113,10 @@
               </div>
             </slot>
 
-            <div class="flex gap-1">
+            <div
+              v-if="$slots['item.actions']"
+              class="rt-acciones d-flex justify-end flex-wrap ga-2 pt-2 mt-1"
+            >
               <slot name="item.actions" :item="item" />
             </div>
           </v-card-text>
@@ -267,3 +273,23 @@ const resolveValue = (obj: any, path: string) => {
   return path.split(".").reduce((o, key) => o?.[key], obj) ?? "-";
 };
 </script>
+
+<style scoped>
+/*
+  Columna de acciones: los íconos venían pegados uno al otro (y "Eliminar" al
+  lado de "Editar", a un mal clic de distancia). Un poco de aire entre botones y
+  la celda sin cortar en dos líneas.
+*/
+.rt-tabla :deep(td:has(> .v-btn--icon)) {
+  white-space: nowrap;
+}
+.rt-tabla :deep(td > .v-btn--icon + .v-btn--icon) {
+  margin-inline-start: 4px;
+}
+
+/* Tarjeta mobile: separadores suaves entre campos y antes de las acciones. */
+.rt-campo + .rt-campo,
+.rt-acciones {
+  border-top: 1px solid rgb(var(--v-theme-borderColor));
+}
+</style>

@@ -1,27 +1,32 @@
-.v-input--density-default,
-.v-field--variant-solo,
-.v-field--variant-filled {
-    --v-input-control-height: 51px;
-    --v-input-padding-top: 14px;
-}
+// Ojo con la especificidad: el CSS de cada componente de Vuetify se carga
+// DESPUÉS de esta hoja (lo inyecta `vite-plugin-vuetify` con el componente), así
+// que una regla con la misma especificidad que la de Vuetify pierde sin avisar.
+// Por eso estas van prefijadas con `:root`.
+//
+// Las alturas de los campos son las de Vuetify (compact 40px, comfortable 48px,
+// default 56px). Antes había un override acá que nunca llegaba a aplicarse.
 
-.v-input--density-comfortable {
-    --v-input-control-height: 56px;
-    --v-input-padding-top: 17px;
-}
+// Texto de los campos al tamaño del cuerpo de la interfaz (14px). En celular se
+// queda en 16px: con menos, Safari de iOS hace zoom al enfocar el campo.
+:root {
+    .v-field,
+    .v-field__input,
+    .v-field-label,
+    .v-autocomplete__selection,
+    .v-select__selection {
+        font-size: 0.875rem;
 
-.v-switch .v-label,
-.v-checkbox .v-label {
-    opacity: 1;
-}
+        @media (max-width: 599.98px) {
+            font-size: 1rem;
+        }
+    }
 
-.v-label {
-    opacity: 1;
-    font-size: 0.875rem;
-}
-
-.v-field {
-    font-size: 0.875rem;
+    // Labels fuera del campo (el rótulo encima de un input, el de un switch o
+    // un checkbox): sin la opacidad media de Vuetify, que los dejaba grises.
+    .v-label:not(.v-field-label) {
+        opacity: 1;
+        font-size: 0.875rem;
+    }
 }
 
 // Espaciado consistente entre campos de formulario dentro de diálogos/modales.
@@ -36,5 +41,12 @@
     // Dentro de una grilla el gutter de las columnas ya separa: evitar doble espacio.
     .v-card-text .v-row .v-input {
         margin-bottom: 0;
+    }
+
+    // Los switches y checkboxes no necesitan el mismo aire que un campo.
+    .v-card-text .v-selection-control-group,
+    .v-card-text .v-input.v-switch,
+    .v-card-text .v-input.v-checkbox {
+        margin-bottom: 4px;
     }
 }

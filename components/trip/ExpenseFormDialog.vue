@@ -6,6 +6,7 @@ import { useCurrencyStore } from "~/stores/currency";
 import { useGeolocation } from "~/composables/useGeolocation";
 import { useTripLogStore } from "~/stores/tripLog";
 import VoiceTextField from "~/components/form/VoiceTextField.vue";
+import FormDialog from "~/components/shared/FormDialog.vue";
 
 const props = defineProps<{
   modelValue: boolean;
@@ -119,106 +120,97 @@ const submit = async () => {
 </script>
 
 <template>
-  <v-dialog :model-value="modelValue" max-width="520" @update:model-value="close">
-    <v-card>
-      <v-card-title class="text-h6 font-weight-bold">Nuevo gasto</v-card-title>
-      <v-card-text>
-        <v-form ref="formRef" v-model="valid" @submit.prevent="submit">
-          <v-select
-            v-model="form.type"
-            :items="tiposDeGasto"
-            item-title="label"
-            item-value="key"
-            label="Tipo *"
-            variant="outlined"
+  <FormDialog
+    :model-value="modelValue"
+    title="Nuevo gasto"
+    :max-width="520"
+    :loading="saving"
+    @update:model-value="close"
+    @cancel="close"
+    @save="submit"
+  >
+    <v-form ref="formRef" v-model="valid" @submit.prevent="submit">
+      <v-select
+        v-model="form.type"
+        :items="tiposDeGasto"
+        item-title="label"
+        item-value="key"
+        label="Tipo *"
+        density="comfortable"
+        :rules="[r.isRequired]"
+      >
+        <template #item="{ props: ip, item }">
+          <v-list-item v-bind="ip" :prepend-icon="item.raw.icon" />
+        </template>
+      </v-select>
+
+      <v-row dense>
+        <v-col :cols="esMultimoneda ? 7 : 12">
+          <v-text-field
+            v-model="form.amount"
+            label="Monto *"
+            type="number"
+            :prefix="monedaElegida.symbol"
             density="comfortable"
             :rules="[r.isRequired]"
-          >
-            <template #item="{ props: ip, item }">
-              <v-list-item v-bind="ip" :prepend-icon="item.raw.icon" />
-            </template>
-          </v-select>
-
-          <v-row dense>
-            <v-col :cols="esMultimoneda ? 7 : 12">
-              <v-text-field
-                v-model="form.amount"
-                label="Monto *"
-                type="number"
-                :prefix="monedaElegida.symbol"
-                variant="outlined"
-                density="comfortable"
-                :rules="[r.isRequired]"
-              />
-            </v-col>
-            <!-- Sólo si la empresa opera con más de una moneda: quien no cruza
-                 la frontera ve la pantalla de siempre (CONFIGURACION §7.4). -->
-            <v-col v-if="esMultimoneda" cols="5">
-              <v-select
-                v-model="form.currency"
-                :items="currencyStore.currencies"
-                item-title="code"
-                item-value="code"
-                label="Moneda"
-                variant="outlined"
-                density="comfortable"
-              />
-            </v-col>
-          </v-row>
-
-          <v-alert
-            v-if="sinCotizacion"
-            type="info"
-            variant="tonal"
-            density="compact"
-            class="mb-3"
-          >
-            Todavía no hay cotización de {{ form.currency }} para hoy. Cargalo
-            igual: la oficina la carga después y el gasto se convierte solo.
-          </v-alert>
-
-          <v-text-field
-            v-if="isFuel"
-            v-model="form.liters"
-            label="Litros"
-            type="number"
-            variant="outlined"
+          />
+        </v-col>
+        <!-- Sólo si la empresa opera con más de una moneda: quien no cruza
+             la frontera ve la pantalla de siempre (CONFIGURACION §7.4). -->
+        <v-col v-if="esMultimoneda" cols="5">
+          <v-select
+            v-model="form.currency"
+            :items="currencyStore.currencies"
+            item-title="code"
+            item-value="code"
+            label="Moneda"
             density="comfortable"
           />
+        </v-col>
+      </v-row>
 
-          <v-text-field
-            v-model="form.odometerKm"
-            label="Odómetro (km)"
-            type="number"
-            variant="outlined"
-            density="comfortable"
-          />
+      <v-alert
+        v-if="sinCotizacion"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        Todavía no hay cotización de {{ form.currency }} para hoy. Cargalo
+        igual: la oficina la carga después y el gasto se convierte solo.
+      </v-alert>
 
-          <VoiceTextField
-            v-model="form.notes"
-            label="Observaciones"
-            variant="outlined"
-            density="comfortable"
-          />
+      <v-text-field
+        v-if="isFuel"
+        v-model="form.liters"
+        label="Litros"
+        type="number"
+        density="comfortable"
+      />
 
-          <v-file-input
-            label="Foto del comprobante"
-            accept="image/*"
-            capture="environment"
-            prepend-icon=""
-            prepend-inner-icon="mdi-camera"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            @change="onFile"
-          />
-        </v-form>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer />
-        <v-btn variant="text" @click="close">Cancelar</v-btn>
-        <v-btn color="primary" :loading="saving" @click="submit">Guardar</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+      <v-text-field
+        v-model="form.odometerKm"
+        label="Odómetro (km)"
+        type="number"
+        density="comfortable"
+      />
+
+      <VoiceTextField
+        v-model="form.notes"
+        label="Observaciones"
+        density="comfortable"
+      />
+
+      <v-file-input
+        label="Foto del comprobante"
+        accept="image/*"
+        capture="environment"
+        prepend-icon=""
+        prepend-inner-icon="mdi-camera"
+        density="comfortable"
+        hide-details
+        @change="onFile"
+      />
+    </v-form>
+  </FormDialog>
 </template>

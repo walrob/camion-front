@@ -177,7 +177,7 @@ const reenviar = async () => {
 
                   <v-col cols="12" sm="6">
                     <v-label class="font-weight-bold mb-1">
-                      CUIT <span class="text-medium-emphasis">(opcional)</span>
+                      CUIT <span class="text-medium-emphasis font-weight-regular ms-1">(opcional)</span>
                     </v-label>
                     <v-text-field
                       v-model="form.cuit"
@@ -191,7 +191,7 @@ const reenviar = async () => {
 
                   <v-col cols="12" sm="6">
                     <v-label class="font-weight-bold mb-1">
-                      Teléfono <span class="text-medium-emphasis">(opcional)</span>
+                      Teléfono <span class="text-medium-emphasis font-weight-regular ms-1">(opcional)</span>
                     </v-label>
                     <v-text-field
                       v-model="form.phone"
@@ -203,7 +203,7 @@ const reenviar = async () => {
 
                   <v-col cols="12">
                     <v-divider class="my-2" />
-                    <div class="text-subtitle-2 font-weight-medium mb-2">
+                    <div class="text-subtitle-1 font-weight-bold mb-2">
                       Tu usuario administrador
                     </div>
                   </v-col>

@@ -822,13 +822,11 @@ onMounted(() => {
           item-value="code"
           label="Plan nuevo"
           variant="outlined"
-          density="comfortable"
         />
         <v-text-field
           v-model="motivo"
           label="Motivo (queda auditado)"
           variant="outlined"
-          density="comfortable"
         />
         <p class="text-caption text-medium-emphasis">
           Un upgrade se aplica al instante con prorrateo; un downgrade queda
@@ -857,13 +855,11 @@ onMounted(() => {
           :items="ESTADOS"
           label="Estado"
           variant="outlined"
-          density="comfortable"
         />
         <v-text-field
           v-model="motivo"
           label="Motivo (queda auditado)"
           variant="outlined"
-          density="comfortable"
         />
         <div class="d-flex justify-end ga-2 mt-3">
           <v-btn variant="text" @click="dialogoEstado = false">Cancelar</v-btn>

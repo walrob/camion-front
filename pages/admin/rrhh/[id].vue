@@ -60,6 +60,9 @@ const selectedMovement = ref<EmploymentMovement | null>(null);
 const confirm = ref(false);
 const confirmAction = ref<(() => Promise<any>) | null>(null);
 const confirmText = ref("");
+const confirmTitle = ref("Confirmar");
+/** Verbo del botón de confirmar, para no dejar un "Confirmar" ambiguo. */
+const confirmBtn = ref("");
 
 const certHeaders = [
   { title: "Tipo", value: "type" },
@@ -132,11 +135,15 @@ const openEditCert = (c: Certification) => {
   certDialog.value = true;
 };
 const askDeleteCert = (c: Certification) => {
+  confirmTitle.value = "Eliminar permiso";
+  confirmBtn.value = "Eliminar";
   confirmText.value = "¿Eliminar este permiso?";
   confirmAction.value = () => hrStore.deleteCertification(c.id, id);
   confirm.value = true;
 };
 const askUnassign = (a: TruckAssignment) => {
+  confirmTitle.value = "Finalizar asignación";
+  confirmBtn.value = "Finalizar";
   confirmText.value = "¿Finalizar esta asignación?";
   confirmAction.value = () => hrStore.unassign(a.id, id);
   confirm.value = true;
@@ -152,11 +159,15 @@ const openEditMovement = (m: EmploymentMovement) => {
   movementDialog.value = true;
 };
 const askCloseMovement = (m: EmploymentMovement) => {
+  confirmTitle.value = "Cerrar período";
+  confirmBtn.value = "Cerrar período";
   confirmText.value = "¿Cerrar este período hoy (reincorporación anticipada)?";
   confirmAction.value = () => hrStore.closeMovement(m.id, id);
   confirm.value = true;
 };
 const askDeleteMovement = (m: EmploymentMovement) => {
+  confirmTitle.value = "Eliminar movimiento";
+  confirmBtn.value = "Eliminar";
   confirmText.value = "¿Eliminar este movimiento del historial?";
   confirmAction.value = () => hrStore.deleteMovement(m.id, id);
   confirm.value = true;
@@ -537,8 +548,9 @@ onMounted(() => hrStore.getEmployee(id));
     />
     <ModalConfirm
       v-model="confirm"
-      title="Confirmar"
+      :title="confirmTitle"
       :description="confirmText"
+      :confirm-text="confirmBtn"
       @save="onConfirm"
     />
   </div>

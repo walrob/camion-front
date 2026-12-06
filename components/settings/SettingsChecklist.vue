@@ -439,7 +439,6 @@ onMounted(() => {
                 v-model="form.name"
                 label="Nombre *"
                 variant="outlined"
-                density="comfortable"
               />
             </v-col>
             <v-col cols="12" sm="6">
@@ -451,7 +450,6 @@ onMounted(() => {
                 label="Tipo de unidad"
                 placeholder="Dejalo vacío para que aplique a todas"
                 variant="outlined"
-                density="comfortable"
                 clearable
                 :hint="
                   puedePorTipo
@@ -472,7 +470,6 @@ onMounted(() => {
                 label="Código del formulario"
                 placeholder="RIP 06 09 01"
                 variant="outlined"
-                density="comfortable"
                 hide-details
               />
             </v-col>
@@ -482,7 +479,6 @@ onMounted(() => {
                 label="Revisión"
                 placeholder="REV.04"
                 variant="outlined"
-                density="comfortable"
                 hide-details
               />
             </v-col>
@@ -492,7 +488,6 @@ onMounted(() => {
                 label="Fecha de revisión"
                 type="date"
                 variant="outlined"
-                density="comfortable"
                 hide-details
               />
             </v-col>
@@ -623,7 +618,6 @@ onMounted(() => {
             item-value="value"
             label="Tipo de punto"
             variant="outlined"
-            density="comfortable"
             :hint="TIPOS_DE_PUNTO.find((t) => t.value === itemEnOpciones!.type)?.help"
             persistent-hint
             class="mb-4"
@@ -658,7 +652,6 @@ onMounted(() => {
             label="Texto de ayuda o advertencia"
             placeholder="En caso de presentar alguna alarma, avisar de inmediato a su operador de tráfico."
             variant="outlined"
-            density="comfortable"
             rows="2"
             auto-grow
             class="mb-2"

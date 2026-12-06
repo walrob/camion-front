@@ -430,19 +430,17 @@ useAccionDeQuery("nuevo", abrirDialogo);
           <v-text-field
             v-model="form.email"
             variant="outlined"
-            density="comfortable"
             type="email"
             placeholder="contador@estudio.com"
             :rules="[r.isRequired, r.isEmail]"
           />
 
           <v-label class="font-weight-bold mb-1">
-            Nombre <span class="text-medium-emphasis">(opcional)</span>
+            Nombre <span class="text-medium-emphasis font-weight-regular ms-1">(opcional)</span>
           </v-label>
           <v-text-field
             v-model="form.name"
             variant="outlined"
-            density="comfortable"
             placeholder="Cómo lo vas a ver en el listado"
           />
 
@@ -451,7 +449,6 @@ useAccionDeQuery("nuevo", abrirDialogo);
             v-model="form.role"
             :items="rolesDisponibles"
             variant="outlined"
-            density="comfortable"
             :rules="[r.isRequired]"
             hint="Sólo aparecen los roles que incluye tu plan"
             persistent-hint
@@ -475,6 +472,8 @@ useAccionDeQuery("nuevo", abrirDialogo);
     <ModalConfirm
       v-model="confirmar"
       title="Cancelar invitación"
+      confirm-text="Cancelar invitación"
+      cancel-text="Volver"
       description="El link deja de funcionar. Si la persona todavía la necesita, vas a tener que invitarla de nuevo."
       @save="onCancelar"
     />

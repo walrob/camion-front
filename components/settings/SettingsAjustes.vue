@@ -131,7 +131,6 @@ onMounted(() => store.load(true));
               item-title="label"
               item-value="value"
               :label="def.label"
-              density="comfortable"
               variant="outlined"
               hide-details
               class="ajuste__campo"
@@ -145,7 +144,6 @@ onMounted(() => store.load(true));
               :label="def.label"
               :min="def.min"
               :max="def.max"
-              density="comfortable"
               variant="outlined"
               hide-details
               class="ajuste__campo"
@@ -157,7 +155,6 @@ onMounted(() => store.load(true));
               :disabled="!puedeEditar"
               :label="def.label"
               :maxlength="def.maxLength"
-              density="comfortable"
               variant="outlined"
               hide-details
               class="ajuste__campo"

@@ -105,11 +105,13 @@ onMounted(reload);
           </span>
         </div>
 
-        <div class="d-flex ga-2 mt-3 flex-wrap">
+        <!-- Las acciones del viaje son lo principal de la pantalla: botones de
+             tamaño normal que se reparten el ancho, cómodos para el pulgar. -->
+        <div class="d-flex ga-2 mt-4 flex-wrap">
           <v-btn
             v-if="trip.status === 'assigned'"
+            class="flex-grow-1"
             color="indigo"
-            size="small"
             variant="tonal"
             prepend-icon="mdi-clipboard-check-outline"
             :to="`/chofer/viaje/${id}/checklist`"
@@ -118,8 +120,9 @@ onMounted(reload);
           </v-btn>
           <v-btn
             v-if="trip.status === 'assigned'"
+            class="flex-grow-1"
             color="primary"
-            size="small"
+            variant="flat"
             prepend-icon="mdi-play"
             @click="openStart"
           >
@@ -127,8 +130,9 @@ onMounted(reload);
           </v-btn>
           <v-btn
             v-if="trip.status === 'in_progress'"
+            class="flex-grow-1"
             color="success"
-            size="small"
+            variant="flat"
             prepend-icon="mdi-flag-checkered"
             @click="openFinish"
           >
@@ -217,7 +221,7 @@ onMounted(reload);
             v-if="canEdit"
             tooltip="Eliminar gasto"
             icon="mdi-delete"
-            size="x-small"
+            size="small"
             variant="text"
             color="error"
             @click="askDelete(e)"

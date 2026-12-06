@@ -7,6 +7,7 @@ import { useGeolocation } from "~/composables/useGeolocation";
 import { useFuelStore } from "~/stores/fuel";
 import { useSettingsStore } from "~/stores/settings";
 import VoiceTextField from "~/components/form/VoiceTextField.vue";
+import FormDialog from "~/components/shared/FormDialog.vue";
 
 const props = defineProps<{
   modelValue: boolean;
@@ -114,130 +115,116 @@ const submit = async () => {
 </script>
 
 <template>
-  <v-dialog :model-value="modelValue" max-width="520" @update:model-value="close">
-    <v-card>
-      <v-card-title class="text-h6 font-weight-bold">
-        Cargar combustible
-      </v-card-title>
-      <v-card-text>
-        <v-form ref="formRef" v-model="valid" @submit.prevent="submit">
-          <v-select
-            v-model="form.fuelType"
-            :items="tiposCombustible"
-            item-title="label"
-            item-value="value"
-            label="Tipo *"
-            variant="outlined"
+  <FormDialog
+    :model-value="modelValue"
+    title="Cargar combustible"
+    :max-width="520"
+    :loading="fuelStore.saving"
+    @update:model-value="close"
+    @cancel="close"
+    @save="submit"
+  >
+    <v-form ref="formRef" v-model="valid" @submit.prevent="submit">
+      <v-select
+        v-model="form.fuelType"
+        :items="tiposCombustible"
+        item-title="label"
+        item-value="value"
+        label="Tipo *"
+        density="comfortable"
+        :rules="[r.isRequired]"
+      >
+        <template #item="{ props: ip, item }">
+          <v-list-item v-bind="ip" :prepend-icon="item.raw.icon" />
+        </template>
+      </v-select>
+
+      <v-row dense>
+        <v-col cols="6">
+          <v-text-field
+            v-model="form.liters"
+            label="Litros *"
+            type="number"
+            suffix="L"
             density="comfortable"
             :rules="[r.isRequired]"
-          >
-            <template #item="{ props: ip, item }">
-              <v-list-item v-bind="ip" :prepend-icon="item.raw.icon" />
-            </template>
-          </v-select>
-
-          <v-row dense>
-            <v-col cols="6">
-              <v-text-field
-                v-model="form.liters"
-                label="Litros *"
-                type="number"
-                suffix="L"
-                variant="outlined"
-                density="comfortable"
-                :rules="[r.isRequired]"
-              />
-            </v-col>
-            <v-col cols="6">
-              <v-text-field
-                v-model="form.pricePerLiter"
-                label="Precio por litro"
-                type="number"
-                :prefix="monedaElegida.symbol"
-                variant="outlined"
-                density="comfortable"
-              />
-            </v-col>
-            <!-- Sólo si la empresa opera con más de una moneda: cargar en Brasil
-                 y que se guarde como pesos falsearía el costo por km (§7). -->
-            <v-col v-if="esMultimoneda" cols="6">
-              <v-select
-                v-model="form.currency"
-                :items="currencyStore.currencies"
-                item-title="code"
-                item-value="code"
-                label="Moneda"
-                variant="outlined"
-                density="comfortable"
-              />
-            </v-col>
-          </v-row>
-
-          <v-alert
-            v-if="estimatedTotal"
-            type="info"
-            variant="tonal"
-            density="compact"
-            class="mb-3"
-          >
-            Total estimado: {{ money(estimatedTotal, form.currency) }}
-          </v-alert>
-
+          />
+        </v-col>
+        <v-col cols="6">
           <v-text-field
-            v-model="form.odometerKm"
-            :label="odometroObligatorio ? 'Odómetro (km) *' : 'Odómetro (km)'"
-            :rules="odometroObligatorio ? [r.isRequired] : []"
+            v-model="form.pricePerLiter"
+            label="Precio por litro"
             type="number"
-            suffix="km"
-            variant="outlined"
+            :prefix="monedaElegida.symbol"
             density="comfortable"
-            hint="Necesario para calcular el rendimiento"
-            persistent-hint
           />
+        </v-col>
+        <!-- Sólo si la empresa opera con más de una moneda: cargar en Brasil
+             y que se guarde como pesos falsearía el costo por km (§7). -->
+        <v-col v-if="esMultimoneda" cols="6">
+          <v-select
+            v-model="form.currency"
+            :items="currencyStore.currencies"
+            item-title="code"
+            item-value="code"
+            label="Moneda"
+            density="comfortable"
+          />
+        </v-col>
+      </v-row>
 
-          <v-switch
-            v-model="form.fullTank"
-            label="Tanque lleno"
-            color="primary"
-            density="comfortable"
-            hide-details
-            class="my-1"
-          />
+      <v-alert
+        v-if="estimatedTotal"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        Total estimado: {{ money(estimatedTotal, form.currency) }}
+      </v-alert>
 
-          <VoiceTextField
-            v-model="form.station"
-            label="Estación / lugar"
-            variant="outlined"
-            density="comfortable"
-          />
+      <v-text-field
+        v-model="form.odometerKm"
+        :label="odometroObligatorio ? 'Odómetro (km) *' : 'Odómetro (km)'"
+        :rules="odometroObligatorio ? [r.isRequired] : []"
+        type="number"
+        suffix="km"
+        density="comfortable"
+        hint="Necesario para calcular el rendimiento"
+        persistent-hint
+      />
 
-          <VoiceTextField
-            v-model="form.notes"
-            label="Observaciones"
-            variant="outlined"
-            density="comfortable"
-          />
+      <v-switch
+        v-model="form.fullTank"
+        label="Tanque lleno"
+        color="primary"
+        density="comfortable"
+        hide-details
+        class="my-1"
+      />
 
-          <v-file-input
-            label="Foto del ticket"
-            accept="image/*"
-            capture="environment"
-            prepend-icon=""
-            prepend-inner-icon="mdi-camera"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            @change="onFile"
-          />
-        </v-form>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer />
-        <v-btn variant="text" @click="close">Cancelar</v-btn>
-        <v-btn color="primary" :loading="fuelStore.saving" @click="submit">
-          Guardar
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+      <VoiceTextField
+        v-model="form.station"
+        label="Estación / lugar"
+        density="comfortable"
+      />
+
+      <VoiceTextField
+        v-model="form.notes"
+        label="Observaciones"
+        density="comfortable"
+      />
+
+      <v-file-input
+        label="Foto del ticket"
+        accept="image/*"
+        capture="environment"
+        prepend-icon=""
+        prepend-inner-icon="mdi-camera"
+        density="comfortable"
+        hide-details
+        @change="onFile"
+      />
+    </v-form>
+  </FormDialog>
 </template>

@@ -75,3 +75,27 @@
 .v-overlay__content>.v-card {
     box-shadow: $shadow-lg;
 }
+
+// --- Diálogos -------------------------------------------------------------
+// Con `:root` porque el CSS de VDialog/VCard se carga después de esta hoja.
+:root {
+    // Pie de acciones: aire respecto del borde y, si los botones no entran en
+    // una línea (celular, textos largos), bajan a la siguiente en vez de
+    // apretarse o desbordar la tarjeta.
+    .v-dialog .v-card-actions {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        padding: 12px 16px;
+    }
+
+    // En celular el margen de 24px por lado se comía la pantalla: con 12px el
+    // formulario respira y los campos no quedan angostos.
+    @media (max-width: 599.98px) {
+        .v-dialog:not(.v-dialog--fullscreen)>.v-overlay__content {
+            margin: 12px;
+            width: calc(100% - 24px);
+            max-width: calc(100% - 24px);
+            max-height: calc(100% - 24px);
+        }
+    }
+}

@@ -383,7 +383,6 @@ useAccionDeQuery("nuevo", openGenerate);
             item-title="label"
             item-value="id"
             label="Chofer (opcional)"
-            density="comfortable"
             clearable
             no-data-text="Sin choferes con viajes finalizados"
             class="mb-3"
@@ -394,7 +393,6 @@ useAccionDeQuery("nuevo", openGenerate);
             item-title="label"
             item-value="id"
             label="Camión (opcional)"
-            density="comfortable"
             clearable
             no-data-text="Sin camiones con viajes finalizados"
             class="mb-3"
@@ -406,7 +404,6 @@ useAccionDeQuery("nuevo", openGenerate);
             item-value="id"
             :item-props="tripItemProps"
             label="Viaje finalizado"
-            density="comfortable"
             clearable
             no-data-text="Ningún viaje coincide con ese chofer y camión"
           />

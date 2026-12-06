@@ -139,7 +139,6 @@ onMounted(cargar);
           label="Abono mensual"
           type="number"
           variant="outlined"
-          density="comfortable"
           prefix="$"
         />
         <v-text-field
@@ -147,7 +146,6 @@ onMounted(cargar);
           label="Precio por vehículo"
           type="number"
           variant="outlined"
-          density="comfortable"
           prefix="$"
         />
         <v-text-field
@@ -155,7 +153,6 @@ onMounted(cargar);
           label="Implementación (pago único)"
           type="number"
           variant="outlined"
-          density="comfortable"
           prefix="$"
         />
 

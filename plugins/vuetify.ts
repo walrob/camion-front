@@ -70,6 +70,18 @@ export default defineNuxtPlugin((nuxtApp) => {
         color: "primary",
         hideDetails: "auto",
       },
+      // Sin esto salía con la variante `filled` de 56px y el clip afuera del
+      // campo, desalineado del resto del formulario.
+      VFileInput: {
+        variant: "outlined",
+        density: "compact",
+        color: "primary",
+        hideDetails: "auto",
+        prependIcon: "",
+        prependInnerIcon: "mdi-paperclip",
+      },
+      VSwitch: { color: "primary", density: "compact", hideDetails: "auto", inset: true },
+      VCheckbox: { color: "primary", density: "compact", hideDetails: "auto" },
       VChip: { rounded: "md" },
       VDataTable: { density: "comfortable" },
     },

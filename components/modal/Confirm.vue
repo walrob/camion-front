@@ -1,27 +1,25 @@
 <template>
-  <v-dialog v-model="dialog" max-width="400">
+  <v-dialog v-model="dialog" max-width="420">
     <UiModalCard :title="title">
-      <v-row>
-        <v-col cols="12">
-          <!-- Texto, nunca HTML: puede traer nombres cargados por usuarios (auditoría 2.1). -->
-          <p
-            v-for="(parrafo, i) in parrafos"
-            :key="i"
-            :class="i < parrafos.length - 1 ? 'mb-3' : 'mb-0'"
-          >
-            {{ parrafo }}
-          </p>
-        </v-col>
-      </v-row>
+      <!-- Texto, nunca HTML: puede traer nombres cargados por usuarios (auditoría 2.1). -->
+      <p
+        v-for="(parrafo, i) in parrafos"
+        :key="i"
+        class="text-body-1"
+        :class="i < parrafos.length - 1 ? 'mb-3' : 'mb-0'"
+      >
+        {{ parrafo }}
+      </p>
 
       <template #footer>
-        <v-btn text="Cancelar" variant="text" @click="response(false)"></v-btn>
+        <v-btn variant="text" @click="response(false)">{{ cancelText }}</v-btn>
         <v-btn
-          color="primary"
-          variant="tonal"
-          text="Confirmar"
+          :color="esPeligroso ? 'error' : 'primary'"
+          variant="flat"
           @click="response(true)"
-        ></v-btn>
+        >
+          {{ textoConfirmar }}
+        </v-btn>
       </template>
     </UiModalCard>
   </v-dialog>
@@ -45,6 +43,23 @@ const props = defineProps({
       "No se podrá revertir el cambio",
     ],
   },
+  /**
+   * Texto del botón que confirma. Conviene que sea el verbo de la acción
+   * ("Eliminar", "Cancelar viaje"): un "Confirmar" obliga a releer la pregunta.
+   * Si se omite y el título empieza con "Eliminar", el botón dice "Eliminar".
+   */
+  confirmText: { type: String, default: "" },
+  /**
+   * Texto del botón que cierra sin hacer nada. Cuando la acción es justamente
+   * "cancelar algo", pasar "Volver": dos botones "Cancelar" con sentidos
+   * opuestos son la receta de un clic equivocado.
+   */
+  cancelText: { type: String, default: "Cancelar" },
+  /**
+   * Botón de confirmar en rojo. Si no se pasa, se deduce del título: eliminar
+   * o cancelar algo es destructivo.
+   */
+  danger: { type: Boolean as PropType<boolean | undefined>, default: undefined },
   detail: {
     type: String,
     default: "Aplicar a todos los profesionales",
@@ -53,6 +68,16 @@ const props = defineProps({
 
 const parrafos = computed(() =>
   Array.isArray(props.description) ? props.description : [props.description],
+);
+
+const esPeligroso = computed(
+  () => props.danger ?? /^(eliminar|cancelar|borrar|quitar)\b/i.test(props.title),
+);
+
+const textoConfirmar = computed(
+  () =>
+    props.confirmText ||
+    (/^eliminar\b/i.test(props.title) ? "Eliminar" : "Confirmar"),
 );
 
 const dialog = defineModel<boolean>();

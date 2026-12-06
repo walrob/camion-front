@@ -80,7 +80,7 @@ onMounted(resize);
       @pointerleave="end"
     />
     <div class="d-flex justify-end mt-1">
-      <v-btn size="x-small" variant="text" prepend-icon="mdi-eraser" @click="clear">
+      <v-btn size="small" variant="text" prepend-icon="mdi-eraser" @click="clear">
         Borrar
       </v-btn>
     </div>

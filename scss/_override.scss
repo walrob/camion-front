@@ -87,9 +87,33 @@ html {
     }
 }
 
+// Barras de filtros (`d-flex flex-wrap` con campos de ancho fijo en línea): en
+// el celular cada campo quedaba con su ancho de escritorio y la barra se veía
+// desprolija. Acá crecen hasta llenar la fila; los angostos van de a dos y el
+// buscador (texto libre, el más usado) ocupa la fila entera.
+@media (max-width: 599.98px) {
+    .d-flex.flex-wrap>.v-input,
+    .d-flex.flex-wrap>.voice-field {
+        flex: 1 1 150px;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    .d-flex.flex-wrap>.voice-field {
+        flex-basis: 100%;
+    }
+}
+
+// Filas densas: 12px entre columnas y el margen negativo igual al padding, para
+// que el borde de un campo en grilla coincida con el de uno a lo ancho. Antes
+// el padding era 12px contra un margen de 4px y la grilla quedaba 8px adentro.
+.v-row--dense {
+    margin-inline: -6px !important;
+}
+
 .v-row--dense>.v-col,
 .v-row--dense>[class*=v-col-] {
-    padding: 4px 12px !important;
+    padding: 4px 6px !important;
 }
 
 .grid-table-mobile {

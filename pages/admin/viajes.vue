@@ -30,6 +30,9 @@ const selected = ref<Trip | null>(null);
 const confirm = ref(false);
 const action = ref<(() => Promise<any>) | null>(null);
 const confirmText = ref("");
+const confirmTitle = ref("");
+/** Verbo del botón: "Cancelar viaje" / "Eliminar", nunca un "Confirmar" ambiguo. */
+const confirmBtn = ref("");
 
 // "Demorado" es un corte del panel (en curso con llegada planificada vencida),
 // no un estado del viaje: se ofrece en el mismo selector para que el filtro
@@ -58,11 +61,15 @@ const openEdit = (t: Trip) => {
   dialog.value = true;
 };
 const askCancel = (t: Trip) => {
+  confirmTitle.value = "Cancelar viaje";
+  confirmBtn.value = "Cancelar viaje";
   confirmText.value = `¿Cancelar el viaje ${t.code}?`;
   action.value = () => tripStore.cancelTrip(t.id);
   confirm.value = true;
 };
 const askDelete = (t: Trip) => {
+  confirmTitle.value = "Eliminar viaje";
+  confirmBtn.value = "Eliminar";
   confirmText.value = `¿Eliminar el viaje ${t.code}?`;
   action.value = () => tripStore.deleteTrip(t.id);
   confirm.value = true;
@@ -275,8 +282,10 @@ useAccionDeQuery("buscar", (codigo) => {
     <TripFormDialog v-model="dialog" :trip="selected" />
     <ModalConfirm
       v-model="confirm"
-      title="Confirmar"
+      :title="confirmTitle"
       :description="confirmText"
+      :confirm-text="confirmBtn"
+      cancel-text="Volver"
       @save="onConfirm"
     />
   </div>

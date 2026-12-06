@@ -480,6 +480,31 @@ thead .cmp-col-nombre {
   background: rgba(var(--v-theme-primary), 0.06);
 }
 
+/* En el teléfono la columna fija de 260 px dejaba ~80 px para los planes: se
+   veía medio plan y no se entendía que había más a la derecha. Más angosta, y
+   con una sombra en el borde que marca que lo de al lado se desplaza. */
+@media (max-width: 599.98px) {
+  .cmp-tabla {
+    min-width: 0;
+    font-size: 0.8125rem;
+
+    th,
+    td {
+      padding: 8px 10px;
+    }
+  }
+
+  .cmp-col-nombre {
+    min-width: 150px;
+    max-width: 150px;
+    box-shadow: 4px 0 6px -4px rgba(16, 30, 65, 0.18);
+  }
+
+  .cmp-col-plan {
+    min-width: 104px;
+  }
+}
+
 .cmp-grupo td {
   background: rgb(var(--v-theme-grey100));
   font-weight: 700;

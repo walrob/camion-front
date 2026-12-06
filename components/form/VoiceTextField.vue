@@ -4,7 +4,7 @@
     El resto de los atributos (variant, density, rules, label, etc.)
     se reenvían al v-text-field interno via fieldAttrs.
   -->
-  <div :class="($attrs as any).class" :style="($attrs as any).style">
+  <div class="voice-field" :class="($attrs as any).class" :style="($attrs as any).style">
     <v-text-field ref="campo" v-bind="fieldAttrs" v-model="model" autocomplete="new-password">
       <!-- ── Slots re-exportados ─────────────────────────────── -->
       <template v-if="$slots.prepend" #prepend="d">
