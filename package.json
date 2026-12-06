@@ -38,7 +38,7 @@
     "@iconify/vue": "^4.1.1",
     "@mdi/font": "7.4.47",
     "@nuxt/eslint": "^1.4.1",
-    "@nuxt/vite-builder": "3.16.2",
+    "@nuxt/vite-builder": "4.7.1",
     "@vueuse/core": "^13.5.0",
     "apexcharts": "^5.6.0",
     "axios": "^1.10.0",
